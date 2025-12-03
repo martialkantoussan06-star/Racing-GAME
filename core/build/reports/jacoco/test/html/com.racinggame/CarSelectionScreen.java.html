@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CarSelectionScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">CarSelectionScreen.java</span></div><h1>CarSelectionScreen.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Écran de sélection de voiture (affiche toutes les voitures disponibles).
+ */
+public class CarSelectionScreen {
+    private BitmapFont font;
+    private ShapeRenderer shapeRenderer;
+
+<span class="nc" id="L21">    private List&lt;Rectangle&gt; carRects = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L22">    private List&lt;String&gt; carKeys = new ArrayList&lt;&gt;();</span>
+    private Rectangle continueButton;
+
+<span class="nc" id="L25">    private String selected = null;</span>
+
+    private Runnable onContinue;
+    private Runnable onBack;
+
+<span class="nc" id="L30">    public CarSelectionScreen() {</span>
+<span class="nc" id="L31">        font = new BitmapFont();</span>
+<span class="nc" id="L32">        shapeRenderer = new ShapeRenderer();</span>
+
+        // Seulement 2 voitures spécifiques : rouge et jaune
+<span class="nc" id="L35">        AssetManager am = AssetManager.getInstance();</span>
+        
+        // Ajouter les voitures dans l'ordre voulu
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (am.hasTexture(&quot;Car_1_01.png&quot;)) {</span>
+<span class="nc" id="L39">            carKeys.add(&quot;Car_1_01.png&quot;); // Rouge</span>
+        }
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (am.hasTexture(&quot;Car_3_01.png&quot;)) {</span>
+<span class="nc" id="L42">            carKeys.add(&quot;Car_3_01.png&quot;); // Jaune</span>
+        }
+
+        // Créer les rectangles pour chaque voiture
+<span class="nc" id="L46">        float thumbW = 200f;</span>
+<span class="nc" id="L47">        float thumbH = 140f;</span>
+<span class="nc" id="L48">        float gap = 40f;</span>
+<span class="nc" id="L49">        float startX = (Gdx.graphics.getWidth() - (carKeys.size() * (thumbW + gap) - gap)) / 2f;</span>
+<span class="nc" id="L50">        float y = Gdx.graphics.getHeight() / 2f - thumbH / 2f;</span>
+
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        for (int i = 0; i &lt; carKeys.size(); i++) {</span>
+<span class="nc" id="L53">            float x = startX + i * (thumbW + gap);</span>
+<span class="nc" id="L54">            carRects.add(new Rectangle(x, y, thumbW, thumbH));</span>
+        }
+
+<span class="nc" id="L57">        float centerX = Gdx.graphics.getWidth() / 2f;</span>
+<span class="nc" id="L58">        continueButton = new Rectangle(centerX - 110f, 60f, 220f, 56f);</span>
+<span class="nc" id="L59">    }</span>
+
+<span class="nc" id="L61">    public void setOnContinue(Runnable r) { this.onContinue = r; }</span>
+<span class="nc" id="L62">    public void setOnBack(Runnable r) { this.onBack = r; }</span>
+
+<span class="nc" id="L64">    public String getSelected() { return selected; }</span>
+
+    public void render(SpriteBatch batch) {
+<span class="nc" id="L67">        AssetManager am = AssetManager.getInstance();</span>
+        
+<span class="nc" id="L69">        batch.end();</span>
+<span class="nc" id="L70">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());</span>
+<span class="nc" id="L71">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+
+        // Dessiner les rectangles de fond et highlight
+<span class="nc" id="L74">        float mx = Gdx.input.getX();</span>
+<span class="nc" id="L75">        float my = Gdx.graphics.getHeight() - Gdx.input.getY();</span>
+
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        for (int i = 0; i &lt; carRects.size(); i++) {</span>
+<span class="nc" id="L78">            Rectangle rect = carRects.get(i);</span>
+<span class="nc" id="L79">            String key = carKeys.get(i);</span>
+
+            // Highlight si sélectionné
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            if (key.equals(selected)) {</span>
+<span class="nc" id="L83">                shapeRenderer.setColor(1f, 1f, 0f, 0.7f);</span>
+<span class="nc" id="L84">                shapeRenderer.rect(rect.x - 6f, rect.y - 6f, rect.width + 12f, rect.height + 12f);</span>
+            }
+
+            // Fond semi-transparent
+<span class="nc bnc" id="L88" title="All 2 branches missed.">            if (rect.contains(mx, my)) {</span>
+<span class="nc" id="L89">                shapeRenderer.setColor(0.3f, 0.3f, 0.3f, 0.5f);</span>
+            } else {
+<span class="nc" id="L91">                shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 0.3f);</span>
+            }
+<span class="nc" id="L93">            shapeRenderer.rect(rect.x, rect.y, rect.width, rect.height);</span>
+        }
+
+        // continue button
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (continueButton.contains(mx, my)) {</span>
+<span class="nc" id="L98">            shapeRenderer.setColor(0.25f, 0.6f, 0.25f, 1f);</span>
+        } else {
+<span class="nc" id="L100">            shapeRenderer.setColor(0.18f, 0.45f, 0.18f, 1f);</span>
+        }
+<span class="nc" id="L102">        shapeRenderer.rect(continueButton.x, continueButton.y, continueButton.width, continueButton.height);</span>
+
+<span class="nc" id="L104">        shapeRenderer.end();</span>
+
+<span class="nc" id="L106">        batch.begin();</span>
+
+        // Dessiner les textures de voitures
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        for (int i = 0; i &lt; carRects.size(); i++) {</span>
+<span class="nc" id="L110">            Rectangle rect = carRects.get(i);</span>
+<span class="nc" id="L111">            String key = carKeys.get(i);</span>
+            
+<span class="nc bnc" id="L113" title="All 2 branches missed.">            if (am.hasTexture(key)) {</span>
+<span class="nc" id="L114">                Texture tex = am.getTexture(key);</span>
+<span class="nc" id="L115">                batch.draw(tex, rect.x, rect.y, rect.width, rect.height);</span>
+            }
+        }
+
+<span class="nc" id="L119">        drawCenteredText(batch, &quot;Continuer&quot;, continueButton);</span>
+<span class="nc" id="L120">    }</span>
+
+    private void drawCenteredText(SpriteBatch batch, String text, Rectangle button) {
+<span class="nc" id="L123">        GlyphLayout glyphLayout = new GlyphLayout();</span>
+<span class="nc" id="L124">        glyphLayout.setText(font, text);</span>
+<span class="nc" id="L125">        float x = button.x + (button.width - glyphLayout.width) / 2f;</span>
+<span class="nc" id="L126">        float y = button.y + (button.height + glyphLayout.height) / 2f;</span>
+<span class="nc" id="L127">        font.draw(batch, glyphLayout, x, y);</span>
+<span class="nc" id="L128">    }</span>
+
+    public void update() {
+<span class="nc bnc" id="L131" title="All 2 branches missed.">        if (Gdx.input.justTouched()) {</span>
+<span class="nc" id="L132">            float mx = Gdx.input.getX();</span>
+<span class="nc" id="L133">            float my = Gdx.graphics.getHeight() - Gdx.input.getY();</span>
+            
+<span class="nc bnc" id="L135" title="All 2 branches missed.">            for (int i = 0; i &lt; carRects.size(); i++) {</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">                if (carRects.get(i).contains(mx, my)) {</span>
+<span class="nc" id="L137">                    selected = carKeys.get(i);</span>
+<span class="nc" id="L138">                    break;</span>
+                }
+            }
+            
+<span class="nc bnc" id="L142" title="All 4 branches missed.">            if (continueButton.contains(mx, my) &amp;&amp; onContinue != null) {</span>
+<span class="nc" id="L143">                onContinue.run();</span>
+            }
+        }
+<span class="nc" id="L146">    }</span>
+
+    public void dispose() {
+<span class="nc" id="L149">        font.dispose();</span>
+<span class="nc" id="L150">        shapeRenderer.dispose();</span>
+<span class="nc" id="L151">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

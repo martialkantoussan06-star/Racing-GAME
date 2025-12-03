@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Settings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">Settings.java</span></div><h1>Settings.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
+
+/**
+ * Classe singleton pour gérer les paramètres du jeu
+ */
+public class Settings {
+    private static Settings instance;
+    private Preferences prefs;
+    
+    // Paramètres audio
+<span class="nc" id="L14">    private float musicVolume = 0.5f;</span>
+<span class="nc" id="L15">    private float soundVolume = 0.7f;</span>
+<span class="nc" id="L16">    private boolean musicEnabled = true;</span>
+<span class="nc" id="L17">    private boolean soundEnabled = true;</span>
+    
+    // Paramètres gameplay
+<span class="nc" id="L20">    private int aiDifficulty = 1; // 0=Facile, 1=Moyen, 2=Difficile</span>
+<span class="nc" id="L21">    private float carSpeedMultiplier = 1.0f;</span>
+<span class="nc" id="L22">    private boolean collisionsEnabled = true;</span>
+    
+    // Paramètres graphiques
+<span class="nc" id="L25">    private boolean fullscreen = false;</span>
+<span class="nc" id="L26">    private float brightness = 1.0f;  // 0.5f à 1.5f (50% à 150%)</span>
+    
+<span class="nc" id="L28">    private Settings() {</span>
+<span class="nc" id="L29">        prefs = Gdx.app.getPreferences(&quot;RacingGameSettings&quot;);</span>
+<span class="nc" id="L30">        loadSettings();</span>
+<span class="nc" id="L31">    }</span>
+    
+    public static Settings getInstance() {
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L35">            instance = new Settings();</span>
+        }
+<span class="nc" id="L37">        return instance;</span>
+    }
+    
+    /**
+     * Charge les paramètres sauvegardés
+     */
+    public void loadSettings() {
+<span class="nc" id="L44">        musicVolume = prefs.getFloat(&quot;musicVolume&quot;, 0.5f);</span>
+<span class="nc" id="L45">        soundVolume = prefs.getFloat(&quot;soundVolume&quot;, 0.7f);</span>
+<span class="nc" id="L46">        musicEnabled = prefs.getBoolean(&quot;musicEnabled&quot;, true);</span>
+<span class="nc" id="L47">        soundEnabled = prefs.getBoolean(&quot;soundEnabled&quot;, true);</span>
+<span class="nc" id="L48">        aiDifficulty = prefs.getInteger(&quot;aiDifficulty&quot;, 1);</span>
+<span class="nc" id="L49">        carSpeedMultiplier = prefs.getFloat(&quot;carSpeedMultiplier&quot;, 1.0f);</span>
+<span class="nc" id="L50">        collisionsEnabled = prefs.getBoolean(&quot;collisionsEnabled&quot;, true);</span>
+<span class="nc" id="L51">        fullscreen = prefs.getBoolean(&quot;fullscreen&quot;, false);</span>
+<span class="nc" id="L52">        brightness = prefs.getFloat(&quot;brightness&quot;, 1.0f);</span>
+        
+<span class="nc" id="L54">        System.out.println(&quot;=== Paramètres chargés ===&quot;);</span>
+<span class="nc" id="L55">        System.out.println(&quot;Volume musique: &quot; + musicVolume);</span>
+<span class="nc" id="L56">        System.out.println(&quot;Volume sons: &quot; + soundVolume);</span>
+<span class="nc" id="L57">        System.out.println(&quot;Difficulté IA: &quot; + aiDifficulty);</span>
+<span class="nc" id="L58">        System.out.println(&quot;Luminosité: &quot; + brightness);</span>
+<span class="nc" id="L59">    }</span>
+    
+    /**
+     * Sauvegarde les paramètres
+     */
+    public void saveSettings() {
+<span class="nc" id="L65">        prefs.putFloat(&quot;musicVolume&quot;, musicVolume);</span>
+<span class="nc" id="L66">        prefs.putFloat(&quot;soundVolume&quot;, soundVolume);</span>
+<span class="nc" id="L67">        prefs.putBoolean(&quot;musicEnabled&quot;, musicEnabled);</span>
+<span class="nc" id="L68">        prefs.putBoolean(&quot;soundEnabled&quot;, soundEnabled);</span>
+<span class="nc" id="L69">        prefs.putInteger(&quot;aiDifficulty&quot;, aiDifficulty);</span>
+<span class="nc" id="L70">        prefs.putFloat(&quot;carSpeedMultiplier&quot;, carSpeedMultiplier);</span>
+<span class="nc" id="L71">        prefs.putBoolean(&quot;collisionsEnabled&quot;, collisionsEnabled);</span>
+<span class="nc" id="L72">        prefs.putBoolean(&quot;fullscreen&quot;, fullscreen);</span>
+<span class="nc" id="L73">        prefs.putFloat(&quot;brightness&quot;, brightness);</span>
+<span class="nc" id="L74">        prefs.flush();</span>
+        
+<span class="nc" id="L76">        System.out.println(&quot;=== Paramètres sauvegardés ===&quot;);</span>
+<span class="nc" id="L77">    }</span>
+    
+    // Getters et setters
+<span class="nc" id="L80">    public float getMusicVolume() { return musicVolume; }</span>
+    public void setMusicVolume(float volume) { 
+<span class="nc" id="L82">        this.musicVolume = Math.max(0f, Math.min(1f, volume));</span>
+<span class="nc" id="L83">    }</span>
+    
+<span class="nc" id="L85">    public float getSoundVolume() { return soundVolume; }</span>
+    public void setSoundVolume(float volume) { 
+<span class="nc" id="L87">        this.soundVolume = Math.max(0f, Math.min(1f, volume));</span>
+<span class="nc" id="L88">    }</span>
+    
+<span class="nc" id="L90">    public boolean isMusicEnabled() { return musicEnabled; }</span>
+    public void setMusicEnabled(boolean enabled) { 
+<span class="nc" id="L92">        this.musicEnabled = enabled;</span>
+<span class="nc" id="L93">    }</span>
+    
+<span class="nc" id="L95">    public boolean isSoundEnabled() { return soundEnabled; }</span>
+    public void setSoundEnabled(boolean enabled) { 
+<span class="nc" id="L97">        this.soundEnabled = enabled;</span>
+<span class="nc" id="L98">    }</span>
+    
+<span class="nc" id="L100">    public int getAiDifficulty() { return aiDifficulty; }</span>
+    public void setAiDifficulty(int difficulty) { 
+<span class="nc" id="L102">        this.aiDifficulty = Math.max(0, Math.min(2, difficulty));</span>
+<span class="nc" id="L103">    }</span>
+    
+    public String getAiDifficultyText() {
+<span class="nc bnc" id="L106" title="All 4 branches missed.">        switch (aiDifficulty) {</span>
+<span class="nc" id="L107">            case 0: return &quot;Facile&quot;;</span>
+<span class="nc" id="L108">            case 1: return &quot;Moyen&quot;;</span>
+<span class="nc" id="L109">            case 2: return &quot;Difficile&quot;;</span>
+<span class="nc" id="L110">            default: return &quot;Moyen&quot;;</span>
+        }
+    }
+    
+    public float getAiSpeedMultiplier() {
+<span class="nc bnc" id="L115" title="All 4 branches missed.">        switch (aiDifficulty) {</span>
+<span class="nc" id="L116">            case 0: return 0.5f;  // Facile: IA à 50% de la vitesse du joueur</span>
+<span class="nc" id="L117">            case 1: return 0.7f;  // Moyen: IA à 70%</span>
+<span class="nc" id="L118">            case 2: return 0.9f;  // Difficile: IA à 90%</span>
+<span class="nc" id="L119">            default: return 0.7f;</span>
+        }
+    }
+    
+<span class="nc" id="L123">    public float getCarSpeedMultiplier() { return carSpeedMultiplier; }</span>
+    public void setCarSpeedMultiplier(float multiplier) { 
+<span class="nc" id="L125">        this.carSpeedMultiplier = Math.max(0.5f, Math.min(2.0f, multiplier));</span>
+<span class="nc" id="L126">    }</span>
+    
+<span class="nc" id="L128">    public boolean isCollisionsEnabled() { return collisionsEnabled; }</span>
+    public void setCollisionsEnabled(boolean enabled) { 
+<span class="nc" id="L130">        this.collisionsEnabled = enabled;</span>
+<span class="nc" id="L131">    }</span>
+    
+<span class="nc" id="L133">    public boolean isFullscreen() { return fullscreen; }</span>
+    public void setFullscreen(boolean fullscreen) { 
+<span class="nc" id="L135">        this.fullscreen = fullscreen;</span>
+<span class="nc" id="L136">    }</span>
+    
+<span class="nc" id="L138">    public float getBrightness() { return brightness; }</span>
+    public void setBrightness(float brightness) { 
+<span class="nc" id="L140">        this.brightness = Math.max(0.5f, Math.min(1.5f, brightness));</span>
+<span class="nc" id="L141">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

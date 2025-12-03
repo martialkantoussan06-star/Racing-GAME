@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BrightnessOverlay.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">BrightnessOverlay.java</span></div><h1>BrightnessOverlay.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+
+/**
+ * Classe pour appliquer un effet de luminosité sur l'écran
+ */
+public class BrightnessOverlay {
+    private ShapeRenderer shapeRenderer;
+    private Settings settings;
+    
+<span class="nc" id="L15">    public BrightnessOverlay() {</span>
+<span class="nc" id="L16">        shapeRenderer = new ShapeRenderer();</span>
+<span class="nc" id="L17">        settings = Settings.getInstance();</span>
+<span class="nc" id="L18">    }</span>
+    
+    /**
+     * Applique l'effet de luminosité sur l'écran
+     * @param batch Le SpriteBatch du jeu
+     */
+    public void apply(SpriteBatch batch) {
+<span class="nc" id="L25">        float brightness = settings.getBrightness();</span>
+        
+        // Si luminosité = 1.0, pas besoin d'overlay
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (Math.abs(brightness - 1.0f) &lt; 0.01f) {</span>
+<span class="nc" id="L29">            return;</span>
+        }
+        
+<span class="nc" id="L32">        batch.end();</span>
+        
+        // Activer le blending pour l'overlay
+<span class="nc" id="L35">        Gdx.gl.glEnable(GL20.GL_BLEND);</span>
+<span class="nc" id="L36">        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);</span>
+        
+<span class="nc" id="L38">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());</span>
+<span class="nc" id="L39">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+        
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (brightness &lt; 1.0f) {</span>
+            // Assombrir: overlay noir avec alpha
+<span class="nc" id="L43">            float darkness = (1.0f - brightness) * 0.7f; // 0 à 0.35 alpha</span>
+<span class="nc" id="L44">            shapeRenderer.setColor(0f, 0f, 0f, darkness);</span>
+<span class="nc" id="L45">        } else {</span>
+            // Éclaircir: overlay blanc avec alpha
+<span class="nc" id="L47">            float lightness = (brightness - 1.0f) * 0.5f; // 0 à 0.25 alpha</span>
+<span class="nc" id="L48">            shapeRenderer.setColor(1f, 1f, 1f, lightness);</span>
+        }
+        
+<span class="nc" id="L51">        shapeRenderer.rect(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());</span>
+<span class="nc" id="L52">        shapeRenderer.end();</span>
+        
+<span class="nc" id="L54">        batch.begin();</span>
+<span class="nc" id="L55">    }</span>
+    
+    public void dispose() {
+<span class="nc" id="L58">        shapeRenderer.dispose();</span>
+<span class="nc" id="L59">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

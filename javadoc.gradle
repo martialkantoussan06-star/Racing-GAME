@@ -1,0 +1,33 @@
+// Configuration Javadoc pour le projet Racing Game
+
+// Tâche pour générer la Javadoc
+task generateJavadoc(type: Javadoc) {
+    description = 'Génère la documentation Javadoc du projet'
+    group = 'documentation'
+    
+    source = project(':core').sourceSets.main.allJava
+    classpath = project(':core').sourceSets.main.compileClasspath
+    
+    destinationDir = file("$rootDir/docs/javadoc")
+    
+    options {
+        title = "Racing Game - Documentation API"
+        author = true
+        version = true
+        use = true
+        encoding = 'UTF-8'
+        docEncoding = 'UTF-8'
+        charSet = 'UTF-8'
+        memberLevel = JavadocMemberLevel.PROTECTED
+        addStringOption('Xdoclint:none', '-quiet')
+        
+        // Liens vers documentation externe
+        links 'https://javadoc.io/doc/com.badlogicgames.gdx/gdx/latest/'
+        links 'https://docs.oracle.com/en/java/javase/21/docs/api/'
+    }
+    
+    doLast {
+        println "✅ Documentation Javadoc générée dans : $destinationDir"
+        println "📖 Ouvrez : file://$destinationDir/index.html"
+    }
+}

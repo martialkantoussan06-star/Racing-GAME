@@ -1,0 +1,46 @@
+{
+    "Map/SizeTest": {
+        "height": 4300,
+        "width": 2
+    },
+    "activeFile": "",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "file.lastUsedOpenFilter": "All Files (*)",
+    "fileStates": {
+        "FirstTileset.tsx": {
+            "dynamicWrapping": true,
+            "scaleInDock": 1
+        },
+        "circuit1.tmx": {
+            "scale": 0.122015625,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 4282.238442822383,
+                "y": 2221.0270201050066
+            }
+        },
+        "secondTileset.tsx": {
+            "dynamicWrapping": false,
+            "scaleInDock": 1.5,
+            "scaleInEditor": 1
+        }
+    },
+    "frame.defaultDuration": 130,
+    "last.exportedFilePath": "/home/martial/T-JAV-501-LIL_18/assets/circuits",
+    "last.externalTilesetPath": "/home/martial/T-JAV-501-LIL_18/assets/circuits",
+    "last.imagePath": "/home/martial/Pictures",
+    "map.height": 50,
+    "map.lastUsedExportFilter": "All Files (*)",
+    "map.lastUsedFormat": "tmx",
+    "map.width": 100,
+    "openFiles": [
+    ],
+    "project": "circuit1.tiled-project",
+    "recentFiles": [
+        "circuit1.tmx",
+        "secondTileset.tsx"
+    ],
+    "tileset.lastUsedFormat": "tsx"
+}

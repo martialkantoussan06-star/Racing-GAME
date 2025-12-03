@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SettingsScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">SettingsScreen.java</span></div><h1>SettingsScreen.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+
+/**
+ * Écran des paramètres du jeu
+ */
+public class SettingsScreen {
+    private BitmapFont font;
+    private BitmapFont titleFont;
+    private ShapeRenderer shapeRenderer;
+    
+    private Settings settings;
+    private AudioManager audioManager;
+    
+    // Boutons
+    private Rectangle backButton;
+    private Rectangle musicToggleButton;
+    private Rectangle soundToggleButton;
+    private Rectangle difficultyButton;
+    private Rectangle fullscreenButton;
+    
+    // Sliders
+    private Rectangle musicVolumeSlider;
+    private Rectangle musicVolumeHandle;
+    private Rectangle soundVolumeSlider;
+    private Rectangle soundVolumeHandle;
+    private Rectangle brightnessSlider;
+    private Rectangle brightnessHandle;
+    
+<span class="nc" id="L37">    private boolean draggingMusicSlider = false;</span>
+<span class="nc" id="L38">    private boolean draggingSoundSlider = false;</span>
+<span class="nc" id="L39">    private boolean draggingBrightnessSlider = false;</span>
+    
+    // Dimensions relatives (pourcentages de l'écran)
+    private static final float BUTTON_WIDTH_RATIO = 0.15f;  // 15% de la largeur
+    private static final float BUTTON_HEIGHT_RATIO = 0.07f; // 7% de la hauteur
+    private static final float SLIDER_WIDTH_RATIO = 0.23f;  // 23% de la largeur
+    private static final float SLIDER_HEIGHT_RATIO = 0.014f; // 1.4% de la hauteur
+    private static final float HANDLE_SIZE_RATIO = 0.015f;   // 1.5% de la largeur
+    private static final float PANEL_WIDTH_RATIO = 0.62f;    // 62% de la largeur
+    private static final float PANEL_HEIGHT_RATIO = 0.83f;   // 83% de la hauteur
+    
+    private Runnable onBack;
+
+<span class="nc" id="L52">    public SettingsScreen() {</span>
+<span class="nc" id="L53">        font = new BitmapFont();</span>
+<span class="nc" id="L54">        font.setColor(Color.WHITE);</span>
+        
+<span class="nc" id="L56">        titleFont = new BitmapFont();</span>
+<span class="nc" id="L57">        titleFont.setColor(Color.YELLOW);</span>
+<span class="nc" id="L58">        titleFont.getData().setScale(1.5f);</span>
+        
+<span class="nc" id="L60">        shapeRenderer = new ShapeRenderer();</span>
+        
+<span class="nc" id="L62">        settings = Settings.getInstance();</span>
+<span class="nc" id="L63">        audioManager = AudioManager.getInstance();</span>
+        
+<span class="nc" id="L65">        initializeButtons();</span>
+<span class="nc" id="L66">    }</span>
+    
+    private void initializeButtons() {
+<span class="nc" id="L69">        float screenW = Gdx.graphics.getWidth();</span>
+<span class="nc" id="L70">        float screenH = Gdx.graphics.getHeight();</span>
+<span class="nc" id="L71">        float centerX = screenW / 2f;</span>
+        
+        // Calcul des dimensions adaptatives
+<span class="nc" id="L74">        float buttonWidth = screenW * BUTTON_WIDTH_RATIO;</span>
+<span class="nc" id="L75">        float buttonHeight = screenH * BUTTON_HEIGHT_RATIO;</span>
+<span class="nc" id="L76">        float sliderWidth = screenW * SLIDER_WIDTH_RATIO;</span>
+<span class="nc" id="L77">        float sliderHeight = screenH * SLIDER_HEIGHT_RATIO;</span>
+<span class="nc" id="L78">        float handleSize = screenW * HANDLE_SIZE_RATIO;</span>
+        
+        // Position du bouton retour (en bas)
+<span class="nc" id="L81">        backButton = new Rectangle(centerX - buttonWidth / 2f, </span>
+                                    screenH * 0.07f, 
+                                    buttonWidth, 
+                                    buttonHeight);
+        
+        // Calcul des positions verticales (espacées proportionnellement)
+<span class="nc" id="L87">        float panelTop = screenH * 0.88f;</span>
+<span class="nc" id="L88">        float spacing = screenH * 0.08f;</span>
+        
+        // Boutons de toggle (côté droit)
+<span class="nc" id="L91">        float toggleX = centerX + screenW * 0.05f;</span>
+<span class="nc" id="L92">        float toggleWidth = screenW * 0.12f;</span>
+<span class="nc" id="L93">        float toggleHeight = screenH * 0.055f;</span>
+        
+<span class="nc" id="L95">        musicToggleButton = new Rectangle(toggleX, panelTop - spacing * 1.5f, toggleWidth, toggleHeight);</span>
+<span class="nc" id="L96">        soundToggleButton = new Rectangle(toggleX, panelTop - spacing * 2.3f, toggleWidth, toggleHeight);</span>
+<span class="nc" id="L97">        difficultyButton = new Rectangle(toggleX, panelTop - spacing * 3.1f, toggleWidth + screenW * 0.03f, toggleHeight);</span>
+<span class="nc" id="L98">        fullscreenButton = new Rectangle(toggleX, panelTop - spacing * 3.9f, toggleWidth + screenW * 0.03f, toggleHeight);</span>
+        
+        // Sliders (centrés)
+<span class="nc" id="L101">        float sliderX = centerX - sliderWidth / 2f;</span>
+<span class="nc" id="L102">        musicVolumeSlider = new Rectangle(sliderX, panelTop - spacing * 4.8f, sliderWidth, sliderHeight);</span>
+<span class="nc" id="L103">        soundVolumeSlider = new Rectangle(sliderX, panelTop - spacing * 5.4f, sliderWidth, sliderHeight);</span>
+<span class="nc" id="L104">        brightnessSlider = new Rectangle(sliderX, panelTop - spacing * 6.0f, sliderWidth, sliderHeight);</span>
+        
+<span class="nc" id="L106">        updateSliderHandles();</span>
+<span class="nc" id="L107">    }</span>
+    
+    private void updateSliderHandles() {
+<span class="nc" id="L110">        float handleSize = Gdx.graphics.getWidth() * HANDLE_SIZE_RATIO;</span>
+        
+<span class="nc" id="L112">        float musicPos = musicVolumeSlider.x + (settings.getMusicVolume() * musicVolumeSlider.width);</span>
+<span class="nc" id="L113">        musicVolumeHandle = new Rectangle(musicPos - handleSize / 2f, </span>
+                                          musicVolumeSlider.y - handleSize / 2f + musicVolumeSlider.height / 2f,
+                                          handleSize, handleSize);
+        
+<span class="nc" id="L117">        float soundPos = soundVolumeSlider.x + (settings.getSoundVolume() * soundVolumeSlider.width);</span>
+<span class="nc" id="L118">        soundVolumeHandle = new Rectangle(soundPos - handleSize / 2f,</span>
+                                          soundVolumeSlider.y - handleSize / 2f + soundVolumeSlider.height / 2f,
+                                          handleSize, handleSize);
+        
+        // Luminosité: convertir de 0.5-1.5 à 0.0-1.0 pour le slider
+<span class="nc" id="L123">        float brightnessNormalized = (settings.getBrightness() - 0.5f) / 1.0f;</span>
+<span class="nc" id="L124">        float brightnessPos = brightnessSlider.x + (brightnessNormalized * brightnessSlider.width);</span>
+<span class="nc" id="L125">        brightnessHandle = new Rectangle(brightnessPos - handleSize / 2f,</span>
+                                         brightnessSlider.y - handleSize / 2f + brightnessSlider.height / 2f,
+                                         handleSize, handleSize);
+<span class="nc" id="L128">    }</span>
+    
+    public void setOnBack(Runnable callback) {
+<span class="nc" id="L131">        this.onBack = callback;</span>
+<span class="nc" id="L132">    }</span>
+    
+    public void render(SpriteBatch batch) {
+<span class="nc" id="L135">        float screenW = Gdx.graphics.getWidth();</span>
+<span class="nc" id="L136">        float screenH = Gdx.graphics.getHeight();</span>
+        
+        // Recalculer les positions
+<span class="nc" id="L139">        initializeButtons();</span>
+        
+        // Mettre à jour la projection matrix
+<span class="nc" id="L142">        batch.getProjectionMatrix().setToOrtho2D(0, 0, screenW, screenH);</span>
+        
+<span class="nc" id="L144">        batch.end();</span>
+<span class="nc" id="L145">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());</span>
+        
+        // Fond
+<span class="nc" id="L148">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+<span class="nc" id="L149">        shapeRenderer.setColor(0.1f, 0.1f, 0.15f, 1f);</span>
+<span class="nc" id="L150">        shapeRenderer.rect(0, 0, screenW, screenH);</span>
+        
+        // Panneau de paramètres (responsive)
+<span class="nc" id="L153">        float panelWidth = screenW * PANEL_WIDTH_RATIO;</span>
+<span class="nc" id="L154">        float panelHeight = screenH * PANEL_HEIGHT_RATIO;</span>
+<span class="nc" id="L155">        shapeRenderer.setColor(0.15f, 0.15f, 0.2f, 0.9f);</span>
+<span class="nc" id="L156">        shapeRenderer.rect(screenW / 2f - panelWidth / 2f, screenH * 0.08f, panelWidth, panelHeight);</span>
+        
+        // Bouton Retour
+<span class="nc" id="L159">        drawButton(backButton, 0.6f, 0.2f, 0.2f);</span>
+        
+        // Boutons de toggle
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        drawButton(musicToggleButton, settings.isMusicEnabled() ? 0.2f : 0.5f, </span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">                  settings.isMusicEnabled() ? 0.6f : 0.2f, 0.2f);</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        drawButton(soundToggleButton, settings.isSoundEnabled() ? 0.2f : 0.5f,</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">                  settings.isSoundEnabled() ? 0.6f : 0.2f, 0.2f);</span>
+<span class="nc" id="L166">        drawButton(difficultyButton, 0.3f, 0.4f, 0.6f);</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">        drawButton(fullscreenButton, settings.isFullscreen() ? 0.2f : 0.5f,</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">                  settings.isFullscreen() ? 0.6f : 0.2f, 0.2f);</span>
+        
+        // Sliders
+<span class="nc" id="L171">        shapeRenderer.setColor(0.3f, 0.3f, 0.3f, 1f);</span>
+<span class="nc" id="L172">        shapeRenderer.rect(musicVolumeSlider.x, musicVolumeSlider.y, </span>
+                          musicVolumeSlider.width, musicVolumeSlider.height);
+<span class="nc" id="L174">        shapeRenderer.rect(soundVolumeSlider.x, soundVolumeSlider.y,</span>
+                          soundVolumeSlider.width, soundVolumeSlider.height);
+<span class="nc" id="L176">        shapeRenderer.rect(brightnessSlider.x, brightnessSlider.y,</span>
+                          brightnessSlider.width, brightnessSlider.height);
+        
+        // Poignées des sliders
+<span class="nc" id="L180">        shapeRenderer.setColor(0.8f, 0.8f, 0.2f, 1f);</span>
+<span class="nc" id="L181">        shapeRenderer.rect(musicVolumeHandle.x, musicVolumeHandle.y,</span>
+                          musicVolumeHandle.width, musicVolumeHandle.height);
+<span class="nc" id="L183">        shapeRenderer.rect(soundVolumeHandle.x, soundVolumeHandle.y,</span>
+                          soundVolumeHandle.width, soundVolumeHandle.height);
+<span class="nc" id="L185">        shapeRenderer.rect(brightnessHandle.x, brightnessHandle.y,</span>
+                          brightnessHandle.width, brightnessHandle.height);
+        
+<span class="nc" id="L188">        shapeRenderer.end();</span>
+        
+<span class="nc" id="L190">        batch.begin();</span>
+        
+        // Adapter la taille du titre
+<span class="nc" id="L193">        float titleScale = Math.min(2.0f, screenW / 640f);</span>
+<span class="nc" id="L194">        titleFont.getData().setScale(titleScale);</span>
+        
+        // Titre
+<span class="nc" id="L197">        drawCenteredText(batch, titleFont, &quot;PARAMÈTRES&quot;, screenW / 2f, screenH * 0.94f);</span>
+        
+        // Adapter la taille du texte
+<span class="nc" id="L200">        float textScale = Math.min(1.2f, screenW / 960f);</span>
+<span class="nc" id="L201">        font.getData().setScale(textScale);</span>
+        
+        // Calculer les positions des labels (côté gauche)
+<span class="nc" id="L204">        float labelX = screenW / 2f - panelWidth / 2f + screenW * 0.04f;</span>
+<span class="nc" id="L205">        float panelTop = screenH * 0.88f;</span>
+<span class="nc" id="L206">        float spacing = screenH * 0.08f;</span>
+        
+        // Labels des paramètres
+<span class="nc" id="L209">        font.draw(batch, &quot;Musique:&quot;, labelX, panelTop - spacing * 1.4f);</span>
+<span class="nc" id="L210">        font.draw(batch, &quot;Sons:&quot;, labelX, panelTop - spacing * 2.2f);</span>
+<span class="nc" id="L211">        font.draw(batch, &quot;Difficulté IA:&quot;, labelX, panelTop - spacing * 3.0f);</span>
+<span class="nc" id="L212">        font.draw(batch, &quot;Plein écran:&quot;, labelX, panelTop - spacing * 3.8f);</span>
+<span class="nc" id="L213">        font.draw(batch, &quot;Volume Musique:&quot;, labelX, panelTop - spacing * 4.7f);</span>
+<span class="nc" id="L214">        font.draw(batch, &quot;Volume Sons:&quot;, labelX, panelTop - spacing * 5.3f);</span>
+<span class="nc" id="L215">        font.draw(batch, &quot;Luminosité:&quot;, labelX, panelTop - spacing * 5.9f);</span>
+        
+        // Valeurs des boutons
+<span class="nc bnc" id="L218" title="All 2 branches missed.">        drawCenteredText(batch, font, settings.isMusicEnabled() ? &quot;ON&quot; : &quot;OFF&quot;, </span>
+                        musicToggleButton.x + musicToggleButton.width / 2f,
+                        musicToggleButton.y + musicToggleButton.height / 2f + musicToggleButton.height * 0.1f);
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        drawCenteredText(batch, font, settings.isSoundEnabled() ? &quot;ON&quot; : &quot;OFF&quot;,</span>
+                        soundToggleButton.x + soundToggleButton.width / 2f,
+                        soundToggleButton.y + soundToggleButton.height / 2f + soundToggleButton.height * 0.1f);
+<span class="nc" id="L224">        drawCenteredText(batch, font, settings.getAiDifficultyText(),</span>
+                        difficultyButton.x + difficultyButton.width / 2f,
+                        difficultyButton.y + difficultyButton.height / 2f + difficultyButton.height * 0.1f);
+<span class="nc bnc" id="L227" title="All 2 branches missed.">        drawCenteredText(batch, font, settings.isFullscreen() ? &quot;ON&quot; : &quot;OFF&quot;,</span>
+                        fullscreenButton.x + fullscreenButton.width / 2f,
+                        fullscreenButton.y + fullscreenButton.height / 2f + fullscreenButton.height * 0.1f);
+        
+        // Valeurs des sliders (à droite des sliders)
+<span class="nc" id="L232">        float valueX = musicVolumeSlider.x + musicVolumeSlider.width + screenW * 0.02f;</span>
+<span class="nc" id="L233">        font.draw(batch, String.format(&quot;%.0f%%&quot;, settings.getMusicVolume() * 100),</span>
+                 valueX, panelTop - spacing * 4.7f);
+<span class="nc" id="L235">        font.draw(batch, String.format(&quot;%.0f%%&quot;, settings.getSoundVolume() * 100),</span>
+                 valueX, panelTop - spacing * 5.3f);
+<span class="nc" id="L237">        font.draw(batch, String.format(&quot;%.0f%%&quot;, settings.getBrightness() * 100),</span>
+                 valueX, panelTop - spacing * 5.9f);
+        
+        // Texte du bouton retour
+<span class="nc" id="L241">        drawCenteredText(batch, font, &quot;Retour&quot;, </span>
+                        backButton.x + backButton.width / 2f,
+                        backButton.y + backButton.height / 2f + backButton.height * 0.1f);
+        
+        // Instructions (en bas)
+<span class="nc" id="L246">        font.getData().setScale(textScale * 0.7f);</span>
+<span class="nc" id="L247">        font.setColor(0.7f, 0.7f, 0.7f, 1f);</span>
+<span class="nc" id="L248">        drawCenteredText(batch, font, &quot;Cliquez sur les boutons pour modifier les paramètres&quot;,</span>
+                        screenW / 2f, screenH * 0.04f);
+        
+        // Restaurer l'échelle et la couleur
+<span class="nc" id="L252">        font.getData().setScale(1f);</span>
+<span class="nc" id="L253">        font.setColor(Color.WHITE);</span>
+<span class="nc" id="L254">        titleFont.getData().setScale(1.5f);</span>
+<span class="nc" id="L255">    }</span>
+    
+    private void drawButton(Rectangle button, float r, float g, float b) {
+<span class="nc" id="L258">        float mouseX = Gdx.input.getX();</span>
+<span class="nc" id="L259">        float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();</span>
+        
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if (button.contains(mouseX, mouseY)) {</span>
+<span class="nc" id="L262">            shapeRenderer.setColor(r + 0.2f, g + 0.2f, b + 0.2f, 1f);</span>
+        } else {
+<span class="nc" id="L264">            shapeRenderer.setColor(r, g, b, 1f);</span>
+        }
+<span class="nc" id="L266">        shapeRenderer.rect(button.x, button.y, button.width, button.height);</span>
+<span class="nc" id="L267">    }</span>
+    
+    private void drawCenteredText(SpriteBatch batch, BitmapFont font, String text, float centerX, float centerY) {
+<span class="nc" id="L270">        GlyphLayout layout = new GlyphLayout(font, text);</span>
+<span class="nc" id="L271">        font.draw(batch, text, centerX - layout.width / 2f, centerY);</span>
+<span class="nc" id="L272">    }</span>
+    
+    public void update() {
+<span class="nc" id="L275">        float mouseX = Gdx.input.getX();</span>
+<span class="nc" id="L276">        float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();</span>
+        
+        // Gestion des sliders
+<span class="nc bnc" id="L279" title="All 2 branches missed.">        if (Gdx.input.isTouched()) {</span>
+<span class="nc bnc" id="L280" title="All 4 branches missed.">            if (draggingMusicSlider || musicVolumeHandle.contains(mouseX, mouseY)) {</span>
+<span class="nc" id="L281">                draggingMusicSlider = true;</span>
+<span class="nc" id="L282">                float newVolume = (mouseX - musicVolumeSlider.x) / musicVolumeSlider.width;</span>
+<span class="nc" id="L283">                settings.setMusicVolume(Math.max(0f, Math.min(1f, newVolume)));</span>
+<span class="nc" id="L284">                audioManager.updateMusicVolume();</span>
+<span class="nc" id="L285">                updateSliderHandles();</span>
+            }
+            
+<span class="nc bnc" id="L288" title="All 4 branches missed.">            if (draggingSoundSlider || soundVolumeHandle.contains(mouseX, mouseY)) {</span>
+<span class="nc" id="L289">                draggingSoundSlider = true;</span>
+<span class="nc" id="L290">                float newVolume = (mouseX - soundVolumeSlider.x) / soundVolumeSlider.width;</span>
+<span class="nc" id="L291">                settings.setSoundVolume(Math.max(0f, Math.min(1f, newVolume)));</span>
+<span class="nc" id="L292">                updateSliderHandles();</span>
+            }
+            
+<span class="nc bnc" id="L295" title="All 4 branches missed.">            if (draggingBrightnessSlider || brightnessHandle.contains(mouseX, mouseY)) {</span>
+<span class="nc" id="L296">                draggingBrightnessSlider = true;</span>
+<span class="nc" id="L297">                float sliderValue = (mouseX - brightnessSlider.x) / brightnessSlider.width;</span>
+<span class="nc" id="L298">                sliderValue = Math.max(0f, Math.min(1f, sliderValue));</span>
+                // Convertir de 0.0-1.0 à 0.5-1.5
+<span class="nc" id="L300">                float newBrightness = 0.5f + (sliderValue * 1.0f);</span>
+<span class="nc" id="L301">                settings.setBrightness(newBrightness);</span>
+<span class="nc" id="L302">                updateSliderHandles();</span>
+<span class="nc" id="L303">            }</span>
+        } else {
+<span class="nc" id="L305">            draggingMusicSlider = false;</span>
+<span class="nc" id="L306">            draggingSoundSlider = false;</span>
+<span class="nc" id="L307">            draggingBrightnessSlider = false;</span>
+        }
+        
+        // Gestion des clics sur les boutons
+<span class="nc bnc" id="L311" title="All 2 branches missed.">        if (Gdx.input.justTouched()) {</span>
+<span class="nc bnc" id="L312" title="All 2 branches missed.">            if (backButton.contains(mouseX, mouseY)) {</span>
+<span class="nc" id="L313">                settings.saveSettings();</span>
+<span class="nc" id="L314">                System.out.println(&quot;Retour au menu, paramètres sauvegardés&quot;);</span>
+<span class="nc bnc" id="L315" title="All 2 branches missed.">                if (onBack != null) {</span>
+<span class="nc" id="L316">                    onBack.run();</span>
+                }
+<span class="nc bnc" id="L318" title="All 2 branches missed.">            } else if (musicToggleButton.contains(mouseX, mouseY)) {</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">                settings.setMusicEnabled(!settings.isMusicEnabled());</span>
+<span class="nc" id="L320">                audioManager.updateMusicVolume();</span>
+<span class="nc bnc" id="L321" title="All 2 branches missed.">                System.out.println(&quot;Musique: &quot; + (settings.isMusicEnabled() ? &quot;ON&quot; : &quot;OFF&quot;));</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">            } else if (soundToggleButton.contains(mouseX, mouseY)) {</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">                settings.setSoundEnabled(!settings.isSoundEnabled());</span>
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                System.out.println(&quot;Sons: &quot; + (settings.isSoundEnabled() ? &quot;ON&quot; : &quot;OFF&quot;));</span>
+<span class="nc bnc" id="L325" title="All 2 branches missed.">            } else if (difficultyButton.contains(mouseX, mouseY)) {</span>
+<span class="nc" id="L326">                int newDifficulty = (settings.getAiDifficulty() + 1) % 3;</span>
+<span class="nc" id="L327">                settings.setAiDifficulty(newDifficulty);</span>
+<span class="nc" id="L328">                System.out.println(&quot;Difficulté IA: &quot; + settings.getAiDifficultyText());</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">            } else if (fullscreenButton.contains(mouseX, mouseY)) {</span>
+<span class="nc bnc" id="L330" title="All 2 branches missed.">                settings.setFullscreen(!settings.isFullscreen());</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">                if (settings.isFullscreen()) {</span>
+<span class="nc" id="L332">                    Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());</span>
+                } else {
+<span class="nc" id="L334">                    Gdx.graphics.setWindowedMode(1280, 720);</span>
+                }
+<span class="nc bnc" id="L336" title="All 2 branches missed.">                System.out.println(&quot;Plein écran: &quot; + (settings.isFullscreen() ? &quot;ON&quot; : &quot;OFF&quot;));</span>
+            }
+        }
+<span class="nc" id="L339">    }</span>
+    
+    public void dispose() {
+<span class="nc" id="L342">        font.dispose();</span>
+<span class="nc" id="L343">        titleFont.dispose();</span>
+<span class="nc" id="L344">        shapeRenderer.dispose();</span>
+<span class="nc" id="L345">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

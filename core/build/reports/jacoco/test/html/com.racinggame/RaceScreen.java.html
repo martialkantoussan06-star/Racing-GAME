@@ -1,0 +1,834 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RaceScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">RaceScreen.java</span></div><h1>RaceScreen.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.racinggame.models.Course;
+
+public class RaceScreen {
+    private BitmapFont font;
+    private ShapeRenderer shapeRenderer;
+    private Rectangle startButton;
+    private Rectangle restartButton;
+    private Rectangle quitButton;
+    private String playerCar;
+<span class="nc" id="L20">    private String aiCar = null;</span>
+<span class="nc" id="L21">    private Texture playerTexture = null;</span>
+<span class="nc" id="L22">    private Texture aiTexture = null;</span>
+<span class="nc" id="L23">    private Texture circuitTexture = null;</span>
+<span class="nc" id="L24">    private Texture playButtonTexture = null;</span>
+<span class="nc" id="L25">    private Texture pauseButtonTexture = null;</span>
+<span class="nc" id="L26">    private Texture replayButtonTexture = null;</span>
+    private Runnable onStartRace;
+    private Course course;
+    
+    private Pixmap circuitPixmap;
+    
+<span class="nc" id="L32">    private float circuitOffsetX = 0f;</span>
+<span class="nc" id="L33">    private float circuitOffsetY = 0f;</span>
+    private static final float CIRCUIT_ZOOM = 2.0f;
+    
+    // Waypoints placés manuellement dans l'éditeur
+    // Ces waypoints suivent le tracé complet du circuit
+<span class="nc" id="L38">    private float[][] aiWaypoints = {</span>
+        {210.0f, 329.0f},
+        {229.0f, 2815.7722f},
+        {1196.0f, 2819.7722f},
+        {1244.0f, 2603.7722f},
+        {1711.7854f, 2579.7412f},
+        {1780.7854f, 2267.7412f},
+        {1799.7854f, 2131.7412f},
+        {2322.7854f, 2142.7412f},
+        {2420.804f, 1410.4694f},
+        {2427.804f, 1244.2488f},
+        {3067.804f, 1256.2488f},
+        {3039.5867f, 2753.4336f},
+        {5239.114f, 2749.4336f},
+        {5351.114f, 1508.8938f},
+        {4810.169f, 1421.8938f},
+        {4763.169f, 1786.8938f},
+        {3906.169f, 1777.8938f},
+        {3964.1096f, 1005.8721f},
+        {4183.1094f, 989.8721f},
+        {4155.1094f, 588.8721f},
+        {3972.1096f, 481.27173f},
+        {3886.1096f, 263.27173f},
+        {2194.0623f, 257.0f},
+        {2161.0623f, 1027.3676f},
+        {1716.0757f, 1027.3676f},
+        {1768.0757f, 169.0f},
+        {265.0f, 208.0f},
+        {265.0f, 349.0f}
+    };
+<span class="nc" id="L68">    private int currentWaypoint = 0;</span>
+    
+    // Positions de départ : côte à côte sur la ligne d'arrivée (près du premier waypoint)
+<span class="nc" id="L71">    private float playerX = 330f;    // Joueur à droite</span>
+<span class="nc" id="L72">    private float playerY = 300f;    // Même ligne</span>
+<span class="nc" id="L73">    private float aiX = 230f;        // IA à gauche</span>
+<span class="nc" id="L74">    private float aiY = 300f;        // Même ligne</span>
+    
+<span class="nc" id="L76">    private float playerAngle = 0f;  // Angle de rotation de la voiture du joueur</span>
+<span class="nc" id="L77">    private float aiAngle = 0f;      // Angle de rotation de l'IA</span>
+    
+<span class="nc" id="L79">    private float carSpeed = 300f;</span>
+    
+    // Gestion des tours et de la ligne d'arrivée
+    private static final float FINISH_LINE_X = 280f;  // Position X de la ligne d'arrivée
+    private static final float FINISH_LINE_Y = 300f;  // Position Y de la ligne d'arrivée
+    private static final float FINISH_LINE_TOLERANCE = 100f;  // Distance pour détecter le passage
+    private static final float START_ZONE_DISTANCE = 300f;  // Distance minimale pour considérer avoir quitté la zone de départ
+<span class="nc" id="L86">    private boolean playerLeftStart = false;  // Le joueur a quitté la zone de départ</span>
+<span class="nc" id="L87">    private boolean aiLeftStart = false;  // L'IA a quitté la zone de départ</span>
+<span class="nc" id="L88">    private boolean playerFinished = false;</span>
+<span class="nc" id="L89">    private boolean aiFinished = false;</span>
+<span class="nc" id="L90">    private boolean raceEnded = false;</span>
+<span class="nc" id="L91">    private boolean playerWon = false;</span>
+<span class="nc" id="L92">    private Texture winTexture = null;</span>
+<span class="nc" id="L93">    private Texture loseTexture = null;</span>
+<span class="nc" id="L94">    private Texture closeButtonTexture = null;</span>
+    
+    // Textures du compte à rebours
+<span class="nc" id="L97">    private Texture countdown3Texture = null;</span>
+<span class="nc" id="L98">    private Texture countdown2Texture = null;</span>
+<span class="nc" id="L99">    private Texture countdown1Texture = null;</span>
+<span class="nc" id="L100">    private Texture countdown0Texture = null;</span>
+    
+    // État du compte à rebours
+<span class="nc" id="L103">    private boolean countdownActive = false;</span>
+<span class="nc" id="L104">    private float countdownTimer = 0f;</span>
+<span class="nc" id="L105">    private int currentCountdownNumber = 3;</span>
+    private static final float COUNTDOWN_DURATION_PER_NUMBER = 1.0f; // 1 seconde par numéro
+    
+    private Settings settings;
+    private AudioManager audioManager;
+    
+    // Mode édition de waypoints
+<span class="nc" id="L112">    private boolean waypointEditMode = false;</span>
+<span class="nc" id="L113">    private java.util.ArrayList&lt;float[]&gt; editableWaypoints = new java.util.ArrayList&lt;&gt;();</span>
+<span class="nc" id="L114">    private float editorCameraX = 1500f;  // Position X de la caméra en mode édition</span>
+<span class="nc" id="L115">    private float editorCameraY = 1500f;  // Position Y de la caméra en mode édition</span>
+    private static final float CAMERA_SPEED = 500f;  // Vitesse de déplacement de la caméra
+
+<span class="nc" id="L118">    public RaceScreen(String playerCar, Course course) {</span>
+<span class="nc" id="L119">        this.playerCar = playerCar;</span>
+<span class="nc" id="L120">        this.course = course;</span>
+<span class="nc" id="L121">        font = new BitmapFont();</span>
+<span class="nc" id="L122">        shapeRenderer = new ShapeRenderer();</span>
+        
+        // Charger les paramètres
+<span class="nc" id="L125">        settings = Settings.getInstance();</span>
+<span class="nc" id="L126">        audioManager = AudioManager.getInstance();</span>
+        
+       //sartButton = new Rectangle(Gdx.graphics.getWidth() - 140f, 20f, 120f, 48f);
+<span class="nc" id="L129">        startButton = new Rectangle(Gdx.graphics.getWidth() - 140f, 20f, 120f, 48f);</span>
+
+<span class="nc" id="L131">        restartButton = new Rectangle(Gdx.graphics.getWidth() - 140f, 80f, 120f, 48f);</span>
+<span class="nc" id="L132">        quitButton = new Rectangle(Gdx.graphics.getWidth() - 140f, 140f, 120f, 48f);</span>
+
+<span class="nc" id="L134">        AssetManager am = AssetManager.getInstance();</span>
+        
+<span class="nc bnc" id="L136" title="All 4 branches missed.">        if (playerCar != null &amp;&amp; am.hasTexture(playerCar)) {</span>
+<span class="nc" id="L137">            playerTexture = am.getTexture(playerCar);</span>
+        }
+        
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        if (&quot;Car_1_01.png&quot;.equals(playerCar)) {</span>
+<span class="nc" id="L141">            aiCar = &quot;Car_3_01.png&quot;;</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        } else if (&quot;Car_3_01.png&quot;.equals(playerCar)) {</span>
+<span class="nc" id="L143">            aiCar = &quot;Car_1_01.png&quot;;</span>
+        } else {
+<span class="nc" id="L145">            aiCar = &quot;Car_3_01.png&quot;;</span>
+        }
+        
+<span class="nc bnc" id="L148" title="All 4 branches missed.">        if (aiCar != null &amp;&amp; am.hasTexture(aiCar)) {</span>
+<span class="nc" id="L149">            aiTexture = am.getTexture(aiCar);</span>
+        }
+        
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        if (am.hasTexture(&quot;circuits/circuit1sanscollision.png&quot;)) {</span>
+<span class="nc" id="L153">            circuitTexture = am.getTexture(&quot;circuits/circuit1sanscollision.png&quot;);</span>
+<span class="nc" id="L154">            circuitTexture.getTextureData().prepare();</span>
+<span class="nc" id="L155">            circuitPixmap = circuitTexture.getTextureData().consumePixmap();</span>
+        }
+        
+        // Charger les textures des boutons
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        if (am.hasTexture(&quot;Play_BTN.png&quot;)) {</span>
+<span class="nc" id="L160">            playButtonTexture = am.getTexture(&quot;Play_BTN.png&quot;);</span>
+        }
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        if (am.hasTexture(&quot;Pause_BTN.png&quot;)) {</span>
+<span class="nc" id="L163">            pauseButtonTexture = am.getTexture(&quot;Pause_BTN.png&quot;);</span>
+        }
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (am.hasTexture(&quot;Replay_BTN.png&quot;)) {</span>
+<span class="nc" id="L166">            replayButtonTexture = am.getTexture(&quot;Replay_BTN.png&quot;);</span>
+        }
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (am.hasTexture(&quot;Win.png&quot;)) {</span>
+<span class="nc" id="L169">            winTexture = am.getTexture(&quot;Win.png&quot;);</span>
+        }
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        if (am.hasTexture(&quot;Lose.png&quot;)) {</span>
+<span class="nc" id="L172">            loseTexture = am.getTexture(&quot;Lose.png&quot;);</span>
+        }
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        if (am.hasTexture(&quot;Close_BTN.png&quot;)) {</span>
+<span class="nc" id="L175">            closeButtonTexture = am.getTexture(&quot;Close_BTN.png&quot;);</span>
+        }
+        
+        // Charger les textures du compte à rebours
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        if (am.hasTexture(&quot;3.png&quot;)) {</span>
+<span class="nc" id="L180">            countdown3Texture = am.getTexture(&quot;3.png&quot;);</span>
+        }
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        if (am.hasTexture(&quot;2.png&quot;)) {</span>
+<span class="nc" id="L183">            countdown2Texture = am.getTexture(&quot;2.png&quot;);</span>
+        }
+<span class="nc bnc" id="L185" title="All 2 branches missed.">        if (am.hasTexture(&quot;1.png&quot;)) {</span>
+<span class="nc" id="L186">            countdown1Texture = am.getTexture(&quot;1.png&quot;);</span>
+        }
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        if (am.hasTexture(&quot;0.png&quot;)) {</span>
+<span class="nc" id="L189">            countdown0Texture = am.getTexture(&quot;0.png&quot;);</span>
+        }
+        
+<span class="nc" id="L192">        System.out.println(&quot;=== RaceScreen DEBUG ===&quot;);</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">        System.out.println(&quot;Player car: &quot; + playerCar + &quot; -&gt; texture: &quot; + (playerTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">        System.out.println(&quot;AI car: &quot; + aiCar + &quot; -&gt; texture: &quot; + (aiTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        System.out.println(&quot;Circuit texture: &quot; + (circuitTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">        System.out.println(&quot;Circuit pixmap: &quot; + (circuitPixmap != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        System.out.println(&quot;Play button: &quot; + (playButtonTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">        System.out.println(&quot;Pause button: &quot; + (pauseButtonTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">        System.out.println(&quot;Replay button: &quot; + (replayButtonTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">        System.out.println(&quot;Win texture: &quot; + (winTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">        System.out.println(&quot;Lose texture: &quot; + (loseTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">        System.out.println(&quot;Close button: &quot; + (closeButtonTexture != null ? &quot;OK&quot; : &quot;NULL&quot;));</span>
+<span class="nc" id="L203">        System.out.println(&quot;Position initiale joueur: (&quot; + playerX + &quot;, &quot; + playerY + &quot;)&quot;);</span>
+<span class="nc" id="L204">        System.out.println(&quot;Position initiale IA: (&quot; + aiX + &quot;, &quot; + aiY + &quot;)&quot;);</span>
+<span class="nc" id="L205">    }</span>
+
+    public void setOnStartRace(Runnable r) {
+<span class="nc" id="L208">        this.onStartRace = r;</span>
+<span class="nc" id="L209">    }</span>
+    
+    private boolean isOnRoad(float worldX, float worldY) {
+        // Désactivé temporairement - on règlera les collisions plus tard
+<span class="nc" id="L213">        return true;</span>
+    }
+
+    public void render(SpriteBatch batch) {
+        // Mettre à jour les positions des boutons en fonction de la taille actuelle de la fenêtre
+<span class="nc" id="L218">        float screenW = Gdx.graphics.getWidth();</span>
+<span class="nc" id="L219">        float screenH = Gdx.graphics.getHeight();</span>
+        
+<span class="nc" id="L221">        startButton.set(screenW - 140f, 20f, 120f, 48f);</span>
+<span class="nc" id="L222">        restartButton.set(screenW - 140f, 80f, 120f, 48f);</span>
+<span class="nc" id="L223">        quitButton.set(screenW - 140f, 140f, 120f, 48f);</span>
+        
+<span class="nc" id="L225">        batch.end();</span>
+<span class="nc" id="L226">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());</span>
+<span class="nc" id="L227">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+
+<span class="nc bnc" id="L229" title="All 2 branches missed.">        if (circuitTexture == null) {</span>
+<span class="nc" id="L230">            shapeRenderer.setColor(0.12f, 0.12f, 0.12f, 1f);</span>
+<span class="nc" id="L231">            shapeRenderer.rect(20, 120, screenW - 40, screenH - 200);</span>
+        }
+
+<span class="nc" id="L234">        shapeRenderer.end();</span>
+<span class="nc" id="L235">        batch.begin();</span>
+        
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        if (circuitTexture != null) {</span>
+<span class="nc" id="L238">            float circuitOriginalW = 3200f;</span>
+<span class="nc" id="L239">            float circuitOriginalH = 1600f;</span>
+<span class="nc" id="L240">            float circuitDrawW = circuitOriginalW * CIRCUIT_ZOOM;</span>
+<span class="nc" id="L241">            float circuitDrawH = circuitOriginalH * CIRCUIT_ZOOM;</span>
+            
+            // En mode édition, utiliser la caméra libre, sinon suivre le joueur
+<span class="nc bnc" id="L244" title="All 2 branches missed.">            if (waypointEditMode) {</span>
+                // Caméra libre en mode édition
+<span class="nc" id="L246">                circuitOffsetX = editorCameraX - screenW / 2f;</span>
+<span class="nc" id="L247">                circuitOffsetY = editorCameraY - screenH / 2f;</span>
+            } else {
+                // Position fixe de la voiture à l'écran (1/4 de la hauteur de l'écran)
+<span class="nc" id="L250">                float fixedPlayerScreenY = screenH * 0.25f;</span>
+                
+                // La caméra suit la voiture pour la garder à cette position fixe à l'écran
+<span class="nc" id="L253">                circuitOffsetX = playerX - screenW / 2f;</span>
+<span class="nc" id="L254">                circuitOffsetY = playerY - fixedPlayerScreenY;</span>
+            }
+            
+<span class="nc" id="L257">            circuitOffsetX = Math.max(0f, Math.min(circuitOffsetX, circuitDrawW - screenW));</span>
+<span class="nc" id="L258">            circuitOffsetY = Math.max(0f, Math.min(circuitOffsetY, circuitDrawH - screenH));</span>
+            
+<span class="nc" id="L260">            batch.draw(circuitTexture, -circuitOffsetX, -circuitOffsetY, circuitDrawW, circuitDrawH);</span>
+        
+<span class="nc" id="L262">            float carW = 80f;</span>
+<span class="nc" id="L263">            float carH = 120f;</span>
+            // Position de la voiture sur l'écran (coordonnées relatives au circuit visible)
+<span class="nc" id="L265">            float playerScreenX = playerX - circuitOffsetX - carW / 2f;</span>
+<span class="nc" id="L266">            float playerScreenY = playerY - circuitOffsetY - carH / 2f;</span>
+<span class="nc" id="L267">            float aiScreenX = aiX - circuitOffsetX - carW / 2f;</span>
+<span class="nc" id="L268">            float aiScreenY = aiY - circuitOffsetY - carH / 2f;</span>
+            
+<span class="nc bnc" id="L270" title="All 2 branches missed.">            if (playerTexture != null) {</span>
+<span class="nc" id="L271">                batch.draw(playerTexture,</span>
+                    playerScreenX, playerScreenY,
+                    carW / 2f, carH / 2f,  // Point d'origine pour la rotation (centre)
+                    carW, carH,
+                    1f, 1f,
+                    playerAngle,  // Angle de rotation
+                    0, 0,
+<span class="nc" id="L278">                    playerTexture.getWidth(), playerTexture.getHeight(),</span>
+                    false, false);
+            }
+            
+<span class="nc bnc" id="L282" title="All 2 branches missed.">            if (aiTexture != null) {</span>
+<span class="nc" id="L283">                batch.draw(aiTexture,</span>
+                    aiScreenX, aiScreenY,
+                    carW / 2f, carH / 2f,  // Point d'origine pour la rotation (centre)
+                    carW, carH,
+                    1f, 1f,
+                    aiAngle,  // Angle de rotation
+                    0, 0,
+<span class="nc" id="L290">                    aiTexture.getWidth(), aiTexture.getHeight(),</span>
+                    false, false);
+            }
+            
+            // Afficher les waypoints en mode édition
+<span class="nc bnc" id="L295" title="All 2 branches missed.">            if (waypointEditMode) {</span>
+<span class="nc" id="L296">                batch.end();</span>
+<span class="nc" id="L297">                shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+                
+                // Dessiner les waypoints et les lignes qui les relient
+<span class="nc bnc" id="L300" title="All 2 branches missed.">                for (int i = 0; i &lt; editableWaypoints.size(); i++) {</span>
+<span class="nc" id="L301">                    float[] wp = editableWaypoints.get(i);</span>
+<span class="nc" id="L302">                    float wpScreenX = wp[0] - circuitOffsetX;</span>
+<span class="nc" id="L303">                    float wpScreenY = wp[1] - circuitOffsetY;</span>
+                    
+                    // Dessiner le point
+<span class="nc" id="L306">                    shapeRenderer.setColor(1f, 0f, 0f, 1f); // Rouge</span>
+<span class="nc" id="L307">                    shapeRenderer.circle(wpScreenX, wpScreenY, 8f);</span>
+                    
+                    // Dessiner le numéro du waypoint
+<span class="nc" id="L310">                    shapeRenderer.setColor(1f, 1f, 0f, 1f); // Jaune</span>
+<span class="nc" id="L311">                    shapeRenderer.circle(wpScreenX, wpScreenY, 4f);</span>
+                    
+                    // Dessiner une ligne vers le waypoint suivant
+<span class="nc bnc" id="L314" title="All 2 branches missed.">                    if (i &lt; editableWaypoints.size() - 1) {</span>
+<span class="nc" id="L315">                        float[] nextWp = editableWaypoints.get(i + 1);</span>
+<span class="nc" id="L316">                        float nextWpScreenX = nextWp[0] - circuitOffsetX;</span>
+<span class="nc" id="L317">                        float nextWpScreenY = nextWp[1] - circuitOffsetY;</span>
+                        
+<span class="nc" id="L319">                        shapeRenderer.setColor(0f, 1f, 0f, 0.5f); // Vert semi-transparent</span>
+<span class="nc" id="L320">                        shapeRenderer.rectLine(wpScreenX, wpScreenY, nextWpScreenX, nextWpScreenY, 3f);</span>
+                    }
+                }
+                
+<span class="nc" id="L324">                shapeRenderer.end();</span>
+<span class="nc" id="L325">                batch.begin();</span>
+                
+                // Afficher les instructions en mode édition
+<span class="nc" id="L328">                font.setColor(1f, 1f, 0f, 1f);</span>
+<span class="nc" id="L329">                font.draw(batch, &quot;MODE ÉDITION - Waypoints: &quot; + editableWaypoints.size(), 20, screenH - 20);</span>
+<span class="nc" id="L330">                font.draw(batch, &quot;Flèches/ZQSD: déplacer | Clic: waypoint | E: exporter | X: effacer | W/F1: quitter&quot;, 20, screenH - 50);</span>
+<span class="nc" id="L331">                font.setColor(1f, 1f, 1f, 1f);</span>
+            }
+            
+<span class="nc" id="L334">            boolean onRoad = isOnRoad(playerX, playerY);</span>
+<span class="nc bnc" id="L335" title="All 2 branches missed.">            String surfaceText = onRoad ? &quot;SUR LA ROUTE&quot; : &quot;HORS ROUTE&quot;;</span>
+<span class="nc bnc" id="L336" title="All 4 branches missed.">            font.setColor(onRoad ? 0f : 1f, onRoad ? 1f : 0f, 0f, 1f);</span>
+<span class="nc" id="L337">            font.draw(batch, surfaceText, 20, screenH - 40);</span>
+<span class="nc" id="L338">            font.setColor(1f, 1f, 1f, 1f);</span>
+<span class="nc" id="L339">        } else {</span>
+<span class="nc" id="L340">            drawText(batch, &quot;Circuit non charge&quot;, 50, 300);</span>
+        }
+
+        // Si la course est terminée, afficher Win/Lose et les boutons Recommencer/Close
+<span class="nc bnc" id="L344" title="All 2 branches missed.">        if (raceEnded) {</span>
+            // Afficher Win ou Lose au centre de l'écran
+<span class="nc bnc" id="L346" title="All 2 branches missed.">            Texture resultTexture = playerWon ? winTexture : loseTexture;</span>
+<span class="nc bnc" id="L347" title="All 2 branches missed.">            if (resultTexture != null) {</span>
+<span class="nc" id="L348">                float resultW = 400f;</span>
+<span class="nc" id="L349">                float resultH = 200f;</span>
+<span class="nc" id="L350">                float resultX = (screenW - resultW) / 2f;</span>
+<span class="nc" id="L351">                float resultY = screenH / 2f;</span>
+<span class="nc" id="L352">                batch.draw(resultTexture, resultX, resultY, resultW, resultH);</span>
+            }
+            
+            // Afficher les boutons Recommencer et Close
+<span class="nc bnc" id="L356" title="All 2 branches missed.">            if (replayButtonTexture != null) {</span>
+<span class="nc" id="L357">                batch.draw(replayButtonTexture, restartButton.x, restartButton.y, restartButton.width, restartButton.height);</span>
+            }
+            
+<span class="nc bnc" id="L360" title="All 2 branches missed.">            if (closeButtonTexture != null) {</span>
+<span class="nc" id="L361">                batch.draw(closeButtonTexture, quitButton.x, quitButton.y, quitButton.width, quitButton.height);</span>
+            }
+<span class="nc" id="L363">        } else {</span>
+            // Afficher les boutons avec les textures (pendant la course)
+<span class="nc" id="L365">            Texture currentButtonTexture = null;</span>
+<span class="nc bnc" id="L366" title="All 2 branches missed.">            if (course.estEnCours()) {</span>
+<span class="nc" id="L367">                currentButtonTexture = pauseButtonTexture;  // Bouton Pause</span>
+<span class="nc bnc" id="L368" title="All 2 branches missed.">            } else if (course.estEnPause()) {</span>
+<span class="nc" id="L369">                currentButtonTexture = playButtonTexture;   // Bouton Reprendre (Play)</span>
+            } else {
+<span class="nc" id="L371">                currentButtonTexture = playButtonTexture;   // Bouton Commencer (Play)</span>
+            }
+            
+<span class="nc bnc" id="L374" title="All 2 branches missed.">            if (currentButtonTexture != null) {</span>
+<span class="nc" id="L375">                batch.draw(currentButtonTexture, startButton.x, startButton.y, startButton.width, startButton.height);</span>
+            }
+            
+            // Afficher Recommencer et Terminer UNIQUEMENT si en pause
+<span class="nc bnc" id="L379" title="All 2 branches missed.">            if (course.estEnPause()) {</span>
+<span class="nc bnc" id="L380" title="All 2 branches missed.">                if (replayButtonTexture != null) {</span>
+<span class="nc" id="L381">                    batch.draw(replayButtonTexture, restartButton.x, restartButton.y, restartButton.width, restartButton.height);</span>
+                }
+                
+<span class="nc bnc" id="L384" title="All 2 branches missed.">                if (closeButtonTexture != null) {</span>
+<span class="nc" id="L385">                    batch.draw(closeButtonTexture, quitButton.x, quitButton.y, quitButton.width, quitButton.height);</span>
+                }
+            }
+        }
+        
+        // Afficher le compte à rebours par-dessus tout
+<span class="nc bnc" id="L391" title="All 2 branches missed.">        if (countdownActive) {</span>
+<span class="nc" id="L392">            Texture countdownTexture = null;</span>
+            
+<span class="nc bnc" id="L394" title="All 2 branches missed.">            if (currentCountdownNumber == 3) {</span>
+<span class="nc" id="L395">                countdownTexture = countdown3Texture;</span>
+<span class="nc bnc" id="L396" title="All 2 branches missed.">            } else if (currentCountdownNumber == 2) {</span>
+<span class="nc" id="L397">                countdownTexture = countdown2Texture;</span>
+<span class="nc bnc" id="L398" title="All 2 branches missed.">            } else if (currentCountdownNumber == 1) {</span>
+<span class="nc" id="L399">                countdownTexture = countdown1Texture;</span>
+<span class="nc bnc" id="L400" title="All 2 branches missed.">            } else if (currentCountdownNumber == 0) {</span>
+<span class="nc" id="L401">                countdownTexture = countdown0Texture;</span>
+            }
+            
+<span class="nc bnc" id="L404" title="All 2 branches missed.">            if (countdownTexture != null) {</span>
+                // Afficher le compte à rebours au centre de l'écran
+<span class="nc" id="L406">                float countdownW = 300f;</span>
+<span class="nc" id="L407">                float countdownH = 300f;</span>
+<span class="nc" id="L408">                float countdownX = (screenW - countdownW) / 2f;</span>
+<span class="nc" id="L409">                float countdownY = (screenH - countdownH) / 2f;</span>
+<span class="nc" id="L410">                batch.draw(countdownTexture, countdownX, countdownY, countdownW, countdownH);</span>
+            }
+        }
+<span class="nc" id="L413">    }</span>
+
+    private void drawText(SpriteBatch batch, String text, float x, float y) {
+<span class="nc" id="L416">        GlyphLayout g = new GlyphLayout(font, text);</span>
+<span class="nc" id="L417">        font.draw(batch, g, x, y);</span>
+<span class="nc" id="L418">    }</span>
+
+    private void drawCenteredText(SpriteBatch batch, String text, Rectangle button) {
+<span class="nc" id="L421">        GlyphLayout g = new GlyphLayout(font, text);</span>
+<span class="nc" id="L422">        g.setText(font, text);</span>
+<span class="nc" id="L423">        float x = button.x + (button.width - g.width) / 2f;</span>
+<span class="nc" id="L424">        float y = button.y + (button.height + g.height) / 2f;</span>
+<span class="nc" id="L425">        font.draw(batch, g, x, y);</span>
+<span class="nc" id="L426">    }</span>
+
+    public void update() {
+        // Mettre à jour les positions des boutons AVANT de vérifier les clics
+<span class="nc" id="L430">        float screenW = Gdx.graphics.getWidth();</span>
+<span class="nc" id="L431">        float screenH = Gdx.graphics.getHeight();</span>
+        
+<span class="nc" id="L433">        startButton.set(screenW - 140f, 20f, 120f, 48f);</span>
+<span class="nc" id="L434">        restartButton.set(screenW - 140f, 80f, 120f, 48f);</span>
+<span class="nc" id="L435">        quitButton.set(screenW - 140f, 140f, 120f, 48f);</span>
+        
+<span class="nc" id="L437">        float mx = Gdx.input.getX();</span>
+<span class="nc" id="L438">        float my = screenH - Gdx.input.getY();</span>
+        
+        // Gestion du mode édition de waypoints
+        // Touche W (ou Z en AZERTY) pour activer/désactiver le mode édition
+<span class="nc bnc" id="L442" title="All 2 branches missed.">        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.W) || </span>
+<span class="nc bnc" id="L443" title="All 2 branches missed.">            Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.F1)) {</span>
+<span class="nc bnc" id="L444" title="All 2 branches missed.">            waypointEditMode = !waypointEditMode;</span>
+<span class="nc bnc" id="L445" title="All 2 branches missed.">            if (waypointEditMode) {</span>
+<span class="nc" id="L446">                course.pause();</span>
+<span class="nc" id="L447">                System.out.println(&quot;=== MODE ÉDITION ACTIVÉ ===&quot;);</span>
+<span class="nc" id="L448">                System.out.println(&quot;Flèches/ZQSD : déplacer la caméra&quot;);</span>
+<span class="nc" id="L449">                System.out.println(&quot;Clic gauche : placer un waypoint&quot;);</span>
+<span class="nc" id="L450">                System.out.println(&quot;Touche E : exporter les waypoints&quot;);</span>
+<span class="nc" id="L451">                System.out.println(&quot;Touche X : effacer tous les waypoints&quot;);</span>
+<span class="nc" id="L452">                System.out.println(&quot;Touche W ou F1 : quitter le mode édition&quot;);</span>
+            } else {
+<span class="nc" id="L454">                System.out.println(&quot;=== MODE ÉDITION DÉSACTIVÉ ===&quot;);</span>
+            }
+        }
+        
+        // Si en mode édition
+<span class="nc bnc" id="L459" title="All 2 branches missed.">        if (waypointEditMode) {</span>
+            // Déplacement de la caméra avec les flèches ou ZQSD
+<span class="nc" id="L461">            float delta = Gdx.graphics.getDeltaTime();</span>
+<span class="nc" id="L462">            float cameraMove = CAMERA_SPEED * delta;</span>
+            
+<span class="nc bnc" id="L464" title="All 2 branches missed.">            if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.UP) ||</span>
+<span class="nc bnc" id="L465" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.Z)) {</span>
+<span class="nc" id="L466">                editorCameraY += cameraMove;</span>
+            }
+<span class="nc bnc" id="L468" title="All 2 branches missed.">            if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.DOWN) ||</span>
+<span class="nc bnc" id="L469" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.S)) {</span>
+<span class="nc" id="L470">                editorCameraY -= cameraMove;</span>
+            }
+<span class="nc bnc" id="L472" title="All 2 branches missed.">            if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.LEFT) ||</span>
+<span class="nc bnc" id="L473" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.Q)) {</span>
+<span class="nc" id="L474">                editorCameraX -= cameraMove;</span>
+            }
+<span class="nc bnc" id="L476" title="All 2 branches missed.">            if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.RIGHT) ||</span>
+<span class="nc bnc" id="L477" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.D)) {</span>
+<span class="nc" id="L478">                editorCameraX += cameraMove;</span>
+            }
+            
+            // Limiter la caméra aux limites du circuit
+<span class="nc" id="L482">            float circuitMaxX = 3200f * CIRCUIT_ZOOM;</span>
+<span class="nc" id="L483">            float circuitMaxY = 1600f * CIRCUIT_ZOOM;</span>
+<span class="nc" id="L484">            editorCameraX = Math.max(0f, Math.min(editorCameraX, circuitMaxX));</span>
+<span class="nc" id="L485">            editorCameraY = Math.max(0f, Math.min(editorCameraY, circuitMaxY));</span>
+            
+            // Clic gauche pour placer un waypoint
+<span class="nc bnc" id="L488" title="All 4 branches missed.">            if (Gdx.input.justTouched() &amp;&amp; Gdx.input.isButtonPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {</span>
+                // Convertir les coordonnées écran en coordonnées monde
+<span class="nc" id="L490">                float worldX = mx + circuitOffsetX;</span>
+<span class="nc" id="L491">                float worldY = my + circuitOffsetY;</span>
+                
+                // Ajouter le waypoint
+<span class="nc" id="L494">                editableWaypoints.add(new float[]{worldX, worldY});</span>
+<span class="nc" id="L495">                System.out.println(&quot;Waypoint placé : (&quot; + (int)worldX + &quot;, &quot; + (int)worldY + &quot;) - Total: &quot; + editableWaypoints.size());</span>
+            }
+            
+            // Touche E pour exporter les waypoints
+<span class="nc bnc" id="L499" title="All 2 branches missed.">            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {</span>
+<span class="nc" id="L500">                exportWaypoints();</span>
+            }
+            
+            // Touche X pour effacer tous les waypoints
+<span class="nc bnc" id="L504" title="All 2 branches missed.">            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.X)) {</span>
+<span class="nc" id="L505">                editableWaypoints.clear();</span>
+<span class="nc" id="L506">                System.out.println(&quot;Tous les waypoints ont été effacés !&quot;);</span>
+            }
+            
+<span class="nc" id="L509">            return; // Ne pas exécuter la logique de jeu en mode édition</span>
+        }
+
+<span class="nc bnc" id="L512" title="All 2 branches missed.">        if (Gdx.input.justTouched()) {</span>
+            // Si la course est terminée, gérer les boutons Recommencer et Close
+<span class="nc bnc" id="L514" title="All 2 branches missed.">            if (raceEnded) {</span>
+<span class="nc bnc" id="L515" title="All 2 branches missed.">                if (restartButton.contains(mx, my)) {</span>
+                    // Recommencer la course
+<span class="nc" id="L517">                    resetRace();</span>
+                }
+                
+<span class="nc bnc" id="L520" title="All 2 branches missed.">                if (quitButton.contains(mx, my)) {</span>
+<span class="nc" id="L521">                    Gdx.app.exit();</span>
+                }
+            } else {
+                // Pendant la course, gérer les boutons normaux
+<span class="nc bnc" id="L525" title="All 2 branches missed.">                if (startButton.contains(mx, my)) {</span>
+<span class="nc bnc" id="L526" title="All 2 branches missed.">                    if (course.estEnCours()) {</span>
+<span class="nc" id="L527">                        course.pause();</span>
+<span class="nc bnc" id="L528" title="All 2 branches missed.">                    } else if (course.estEnPause()) {</span>
+<span class="nc" id="L529">                        course.reprendre();</span>
+                    } else {
+                        // Démarrer le compte à rebours au lieu de commencer directement
+<span class="nc" id="L532">                        startCountdown();</span>
+                    }
+                }
+                
+<span class="nc bnc" id="L536" title="All 4 branches missed.">                if (restartButton.contains(mx, my) &amp;&amp; course.estEnPause()) {</span>
+                    // Réinitialiser aux positions de départ
+<span class="nc" id="L538">                    resetRace();</span>
+<span class="nc" id="L539">                    startCountdown();</span>
+<span class="nc" id="L540">                    System.out.println(&quot;Course recommencee !&quot;);</span>
+                }
+                
+<span class="nc bnc" id="L543" title="All 4 branches missed.">                if (quitButton.contains(mx, my) &amp;&amp; course.estEnPause()) {</span>
+<span class="nc" id="L544">                    course.pause();</span>
+<span class="nc" id="L545">                    Gdx.app.exit();</span>
+                }
+            }
+        }
+        
+        // Gestion du compte à rebours
+<span class="nc bnc" id="L551" title="All 2 branches missed.">        if (countdownActive) {</span>
+<span class="nc" id="L552">            float delta = Gdx.graphics.getDeltaTime();</span>
+<span class="nc" id="L553">            countdownTimer += delta;</span>
+            
+<span class="nc bnc" id="L555" title="All 2 branches missed.">            if (countdownTimer &gt;= COUNTDOWN_DURATION_PER_NUMBER) {</span>
+<span class="nc" id="L556">                countdownTimer = 0f;</span>
+<span class="nc" id="L557">                currentCountdownNumber--;</span>
+                
+<span class="nc bnc" id="L559" title="All 2 branches missed.">                if (currentCountdownNumber &lt; 0) {</span>
+                    // Compte à rebours terminé, démarrer la course
+<span class="nc" id="L561">                    countdownActive = false;</span>
+<span class="nc" id="L562">                    course.commencer();</span>
+<span class="nc bnc" id="L563" title="All 2 branches missed.">                    if (onStartRace != null) onStartRace.run();</span>
+<span class="nc" id="L564">                    System.out.println(&quot;Course démarrée après compte à rebours !&quot;);</span>
+                }
+            }
+<span class="nc" id="L567">            return; // Ne pas exécuter la logique de jeu pendant le compte à rebours</span>
+        }
+
+<span class="nc bnc" id="L570" title="All 4 branches missed.">        if (course.estEnCours() &amp;&amp; !raceEnded) {</span>
+<span class="nc" id="L571">            float delta = Gdx.graphics.getDeltaTime();</span>
+<span class="nc" id="L572">            float circuitMaxX = 3200f * CIRCUIT_ZOOM;</span>
+<span class="nc" id="L573">            float circuitMaxY = 1600f * CIRCUIT_ZOOM;</span>
+            
+            // Contrôles type Snake : chaque flèche = direction fixe avec rotation visuelle
+<span class="nc bnc" id="L576" title="All 2 branches missed.">            if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.UP) ||</span>
+<span class="nc bnc" id="L577" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.Z)) {</span>
+<span class="nc" id="L578">                playerY += carSpeed * delta;</span>
+<span class="nc" id="L579">                playerAngle = 0f;  // Vers le haut</span>
+            }
+<span class="nc bnc" id="L581" title="All 2 branches missed.">            else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.DOWN) ||</span>
+<span class="nc bnc" id="L582" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.S)) {</span>
+<span class="nc" id="L583">                playerY -= carSpeed * delta;</span>
+<span class="nc" id="L584">                playerAngle = 180f;  // Vers le bas</span>
+            }
+<span class="nc bnc" id="L586" title="All 2 branches missed.">            else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.LEFT) ||</span>
+<span class="nc bnc" id="L587" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.Q)) {</span>
+<span class="nc" id="L588">                playerX -= carSpeed * delta;</span>
+<span class="nc" id="L589">                playerAngle = 90f;  // Vers la gauche</span>
+            }
+<span class="nc bnc" id="L591" title="All 2 branches missed.">            else if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.RIGHT) ||</span>
+<span class="nc bnc" id="L592" title="All 2 branches missed.">                Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.D)) {</span>
+<span class="nc" id="L593">                playerX += carSpeed * delta;</span>
+<span class="nc" id="L594">                playerAngle = 270f;  // Vers la droite</span>
+            }
+            
+<span class="nc" id="L597">            playerX = Math.max(0f, Math.min(playerX, circuitMaxX));</span>
+<span class="nc" id="L598">            playerY = Math.max(0f, Math.min(playerY, circuitMaxY));</span>
+            
+            // Détection de collision désactivée pour l'instant
+            
+            // Gestion de l'IA avec waypoints (mouvement similaire au joueur)
+<span class="nc" id="L603">            float oldAiX = aiX;</span>
+<span class="nc" id="L604">            float oldAiY = aiY;</span>
+            
+<span class="nc" id="L606">            float targetX = aiWaypoints[currentWaypoint][0];</span>
+<span class="nc" id="L607">            float targetY = aiWaypoints[currentWaypoint][1];</span>
+            
+<span class="nc" id="L609">            float dx = targetX - aiX;</span>
+<span class="nc" id="L610">            float dy = targetY - aiY;</span>
+<span class="nc" id="L611">            float distance = (float)Math.sqrt(dx * dx + dy * dy);</span>
+            
+            // Passer au waypoint suivant si assez proche
+<span class="nc bnc" id="L614" title="All 2 branches missed.">            if (distance &lt; 80f) {</span>
+<span class="nc" id="L615">                currentWaypoint = (currentWaypoint + 1) % aiWaypoints.length;</span>
+<span class="nc" id="L616">                targetX = aiWaypoints[currentWaypoint][0];</span>
+<span class="nc" id="L617">                targetY = aiWaypoints[currentWaypoint][1];</span>
+<span class="nc" id="L618">                dx = targetX - aiX;</span>
+<span class="nc" id="L619">                dy = targetY - aiY;</span>
+<span class="nc" id="L620">                distance = (float)Math.sqrt(dx * dx + dy * dy);</span>
+            }
+            
+<span class="nc bnc" id="L623" title="All 2 branches missed.">            if (distance &gt; 0) {</span>
+                // Calculer l'angle cible vers le waypoint
+<span class="nc" id="L625">                float targetAngle = (float)Math.toDegrees(Math.atan2(dx, dy));</span>
+                
+                // Normaliser les angles entre 0 et 360
+<span class="nc bnc" id="L628" title="All 2 branches missed.">                while (targetAngle &lt; 0) targetAngle += 360f;</span>
+<span class="nc bnc" id="L629" title="All 2 branches missed.">                while (targetAngle &gt;= 360f) targetAngle -= 360f;</span>
+<span class="nc bnc" id="L630" title="All 2 branches missed.">                while (aiAngle &lt; 0) aiAngle += 360f;</span>
+<span class="nc bnc" id="L631" title="All 2 branches missed.">                while (aiAngle &gt;= 360f) aiAngle -= 360f;</span>
+                
+                // Calculer la différence d'angle la plus courte
+<span class="nc" id="L634">                float angleDiff = targetAngle - aiAngle;</span>
+<span class="nc bnc" id="L635" title="All 2 branches missed.">                if (angleDiff &gt; 180f) angleDiff -= 360f;</span>
+<span class="nc bnc" id="L636" title="All 2 branches missed.">                if (angleDiff &lt; -180f) angleDiff += 360f;</span>
+                
+                // Rotation progressive de l'IA (comme le joueur)
+<span class="nc" id="L639">                float aiTurnSpeed = 120f * settings.getAiSpeedMultiplier(); // Vitesse de rotation de l'IA</span>
+<span class="nc" id="L640">                float maxTurn = aiTurnSpeed * delta;</span>
+                
+<span class="nc bnc" id="L642" title="All 2 branches missed.">                if (Math.abs(angleDiff) &gt; maxTurn) {</span>
+                    // Tourner progressivement vers la cible
+<span class="nc" id="L644">                    aiAngle += Math.signum(angleDiff) * maxTurn;</span>
+                } else {
+                    // Si proche de l'angle cible, l'atteindre directement
+<span class="nc" id="L647">                    aiAngle = targetAngle;</span>
+                }
+                
+                // Normaliser l'angle de l'IA
+<span class="nc" id="L651">                aiAngle = aiAngle % 360f;</span>
+<span class="nc bnc" id="L652" title="All 2 branches missed.">                if (aiAngle &lt; 0) aiAngle += 360f;</span>
+                
+                // Déplacer l'IA dans la direction de son angle (comme le joueur)
+<span class="nc" id="L655">                float aiSpeed = carSpeed * settings.getAiSpeedMultiplier() * 0.8f; // Réduire la vitesse de l'IA</span>
+<span class="nc" id="L656">                double angleRad = Math.toRadians(aiAngle);</span>
+<span class="nc" id="L657">                float newAiX = aiX + (float)(Math.sin(angleRad) * aiSpeed * delta);</span>
+<span class="nc" id="L658">                float newAiY = aiY + (float)(Math.cos(angleRad) * aiSpeed * delta);</span>
+                
+                // Vérifier AVANT de bouger si la nouvelle position est sur la route
+<span class="nc bnc" id="L661" title="All 2 branches missed.">                if (isOnRoad(newAiX, newAiY)) {</span>
+<span class="nc" id="L662">                    aiX = newAiX;</span>
+<span class="nc" id="L663">                    aiY = newAiY;</span>
+                } else {
+                    // Si la nouvelle position n'est pas sur la route, essayer de corriger
+                    // en réduisant le mouvement
+<span class="nc" id="L667">                    float reducedAiX = aiX + (float)(Math.sin(angleRad) * aiSpeed * delta * 0.3f);</span>
+<span class="nc" id="L668">                    float reducedAiY = aiY + (float)(Math.cos(angleRad) * aiSpeed * delta * 0.3f);</span>
+                    
+<span class="nc bnc" id="L670" title="All 2 branches missed.">                    if (isOnRoad(reducedAiX, reducedAiY)) {</span>
+<span class="nc" id="L671">                        aiX = reducedAiX;</span>
+<span class="nc" id="L672">                        aiY = reducedAiY;</span>
+                    } else {
+                        // Si toujours hors route, passer au waypoint suivant
+<span class="nc" id="L675">                        System.out.println(&quot;IA hors route à (&quot; + (int)aiX + &quot;, &quot; + (int)aiY + &quot;), waypoint actuel: &quot; + currentWaypoint + &quot; cible: (&quot; + (int)targetX + &quot;, &quot; + (int)targetY + &quot;)&quot;);</span>
+<span class="nc" id="L676">                        currentWaypoint = (currentWaypoint + 1) % aiWaypoints.length;</span>
+                    }
+                }
+            }
+            
+<span class="nc" id="L681">            aiX = Math.max(0f, Math.min(aiX, circuitMaxX));</span>
+<span class="nc" id="L682">            aiY = Math.max(0f, Math.min(aiY, circuitMaxY));</span>
+            
+            // Vérifier si le joueur ou l'IA a franchi la ligne d'arrivée
+<span class="nc" id="L685">            checkFinishLine();</span>
+            
+            // Si les deux ont fini, déterminer le gagnant et terminer la course
+<span class="nc bnc" id="L688" title="All 4 branches missed.">            if (playerFinished &amp;&amp; aiFinished) {</span>
+<span class="nc" id="L689">                endRace();</span>
+            }
+        }
+<span class="nc" id="L692">    }</span>
+    
+    private void checkFinishLine() {
+        // D'abord, vérifier si les voitures ont quitté la zone de départ
+<span class="nc bnc" id="L696" title="All 2 branches missed.">        if (!playerLeftStart) {</span>
+<span class="nc" id="L697">            float distFromStart = (float)Math.sqrt(</span>
+                (playerX - FINISH_LINE_X) * (playerX - FINISH_LINE_X) +
+                (playerY - FINISH_LINE_Y) * (playerY - FINISH_LINE_Y)
+            );
+<span class="nc bnc" id="L701" title="All 2 branches missed.">            if (distFromStart &gt; START_ZONE_DISTANCE) {</span>
+<span class="nc" id="L702">                playerLeftStart = true;</span>
+<span class="nc" id="L703">                System.out.println(&quot;JOUEUR a quitté la zone de départ !&quot;);</span>
+            }
+        }
+        
+<span class="nc bnc" id="L707" title="All 2 branches missed.">        if (!aiLeftStart) {</span>
+<span class="nc" id="L708">            float distFromStart = (float)Math.sqrt(</span>
+                (aiX - FINISH_LINE_X) * (aiX - FINISH_LINE_X) +
+                (aiY - FINISH_LINE_Y) * (aiY - FINISH_LINE_Y)
+            );
+<span class="nc bnc" id="L712" title="All 2 branches missed.">            if (distFromStart &gt; START_ZONE_DISTANCE) {</span>
+<span class="nc" id="L713">                aiLeftStart = true;</span>
+<span class="nc" id="L714">                System.out.println(&quot;IA a quitté la zone de départ !&quot;);</span>
+            }
+        }
+        
+        // Vérifier si le joueur franchit la ligne d'arrivée (seulement après avoir quitté le départ)
+<span class="nc bnc" id="L719" title="All 4 branches missed.">        if (playerLeftStart &amp;&amp; !playerFinished) {</span>
+<span class="nc" id="L720">            float distPlayer = (float)Math.sqrt(</span>
+                (playerX - FINISH_LINE_X) * (playerX - FINISH_LINE_X) +
+                (playerY - FINISH_LINE_Y) * (playerY - FINISH_LINE_Y)
+            );
+<span class="nc bnc" id="L724" title="All 2 branches missed.">            if (distPlayer &lt; FINISH_LINE_TOLERANCE) {</span>
+<span class="nc" id="L725">                playerFinished = true;</span>
+<span class="nc" id="L726">                System.out.println(&quot;JOUEUR a franchi la ligne d'arrivée !&quot;);</span>
+                
+                // Si le joueur finit en premier, il gagne
+<span class="nc bnc" id="L729" title="All 2 branches missed.">                if (!aiFinished) {</span>
+<span class="nc" id="L730">                    endRace();</span>
+                }
+            }
+        }
+        
+        // Vérifier si l'IA franchit la ligne d'arrivée (seulement après avoir quitté le départ)
+<span class="nc bnc" id="L736" title="All 4 branches missed.">        if (aiLeftStart &amp;&amp; !aiFinished) {</span>
+<span class="nc" id="L737">            float distAi = (float)Math.sqrt(</span>
+                (aiX - FINISH_LINE_X) * (aiX - FINISH_LINE_X) +
+                (aiY - FINISH_LINE_Y) * (aiY - FINISH_LINE_Y)
+            );
+<span class="nc bnc" id="L741" title="All 2 branches missed.">            if (distAi &lt; FINISH_LINE_TOLERANCE) {</span>
+<span class="nc" id="L742">                aiFinished = true;</span>
+<span class="nc" id="L743">                System.out.println(&quot;IA a franchi la ligne d'arrivée !&quot;);</span>
+                
+                // Si l'IA finit en premier, le joueur perd
+<span class="nc bnc" id="L746" title="All 2 branches missed.">                if (!playerFinished) {</span>
+<span class="nc" id="L747">                    endRace();</span>
+                }
+            }
+        }
+<span class="nc" id="L751">    }</span>
+    
+    private void endRace() {
+<span class="nc" id="L754">        raceEnded = true;</span>
+<span class="nc bnc" id="L755" title="All 4 branches missed.">        playerWon = playerFinished &amp;&amp; !aiFinished;  // Le joueur gagne s'il a fini et que l'IA n'a pas fini</span>
+<span class="nc" id="L756">        course.pause();</span>
+        
+        // Jouer le son de victoire ou de défaite
+<span class="nc bnc" id="L759" title="All 2 branches missed.">        if (playerWon) {</span>
+<span class="nc" id="L760">            audioManager.playSound(&quot;victory&quot;);</span>
+<span class="nc" id="L761">            System.out.println(&quot;🏆 Son de VICTOIRE joué !&quot;);</span>
+        } else {
+<span class="nc" id="L763">            audioManager.playSound(&quot;defeat&quot;);</span>
+<span class="nc" id="L764">            System.out.println(&quot;💔 Son de DÉFAITE joué !&quot;);</span>
+        }
+        
+<span class="nc" id="L767">        System.out.println(&quot;=== FIN DE LA COURSE ===&quot;);</span>
+<span class="nc bnc" id="L768" title="All 2 branches missed.">        System.out.println(&quot;Résultat: &quot; + (playerWon ? &quot;VICTOIRE !&quot; : &quot;DÉFAITE&quot;));</span>
+<span class="nc" id="L769">    }</span>
+    
+    private void startCountdown() {
+<span class="nc" id="L772">        resetRace();</span>
+<span class="nc" id="L773">        countdownActive = true;</span>
+<span class="nc" id="L774">        currentCountdownNumber = 3;</span>
+<span class="nc" id="L775">        countdownTimer = 0f;</span>
+<span class="nc" id="L776">        System.out.println(&quot;Compte à rebours démarré : 3... 2... 1... GO !&quot;);</span>
+<span class="nc" id="L777">    }</span>
+    
+    private void resetRace() {
+<span class="nc" id="L780">        playerX = 330f;</span>
+<span class="nc" id="L781">        playerY = 300f;</span>
+<span class="nc" id="L782">        aiX = 230f;</span>
+<span class="nc" id="L783">        aiY = 300f;</span>
+<span class="nc" id="L784">        playerAngle = 0f;</span>
+<span class="nc" id="L785">        aiAngle = 0f;</span>
+<span class="nc" id="L786">        currentWaypoint = 0;</span>
+<span class="nc" id="L787">        playerLeftStart = false;  // Réinitialiser l'état de départ</span>
+<span class="nc" id="L788">        aiLeftStart = false;</span>
+<span class="nc" id="L789">        playerFinished = false;</span>
+<span class="nc" id="L790">        aiFinished = false;</span>
+<span class="nc" id="L791">        raceEnded = false;</span>
+<span class="nc" id="L792">        playerWon = false;</span>
+<span class="nc" id="L793">        countdownActive = false;  // Réinitialiser l'état du compte à rebours</span>
+<span class="nc" id="L794">        countdownTimer = 0f;</span>
+<span class="nc" id="L795">        currentCountdownNumber = 3;</span>
+<span class="nc" id="L796">        System.out.println(&quot;Course réinitialisée !&quot;);</span>
+<span class="nc" id="L797">    }</span>
+
+    public boolean isRaceStarted() {
+<span class="nc" id="L800">        return course.estEnCours();</span>
+    }
+    
+    private void exportWaypoints() {
+<span class="nc bnc" id="L804" title="All 2 branches missed.">        if (editableWaypoints.isEmpty()) {</span>
+<span class="nc" id="L805">            System.out.println(&quot;Aucun waypoint à exporter !&quot;);</span>
+<span class="nc" id="L806">            return;</span>
+        }
+        
+<span class="nc" id="L809">        System.out.println(&quot;\n=== WAYPOINTS EXPORTÉS ===&quot;);</span>
+<span class="nc" id="L810">        System.out.println(&quot;private float[][] aiWaypoints = {&quot;);</span>
+<span class="nc bnc" id="L811" title="All 2 branches missed.">        for (int i = 0; i &lt; editableWaypoints.size(); i++) {</span>
+<span class="nc" id="L812">            float[] wp = editableWaypoints.get(i);</span>
+<span class="nc" id="L813">            System.out.print(&quot;    {&quot; + wp[0] + &quot;f, &quot; + wp[1] + &quot;f}&quot;);</span>
+<span class="nc bnc" id="L814" title="All 2 branches missed.">            if (i &lt; editableWaypoints.size() - 1) {</span>
+<span class="nc" id="L815">                System.out.println(&quot;,&quot;);</span>
+            } else {
+<span class="nc" id="L817">                System.out.println();</span>
+            }
+        }
+<span class="nc" id="L820">        System.out.println(&quot;};&quot;);</span>
+<span class="nc" id="L821">        System.out.println(&quot;Total de waypoints : &quot; + editableWaypoints.size());</span>
+<span class="nc" id="L822">        System.out.println(&quot;========================\n&quot;);</span>
+<span class="nc" id="L823">    }</span>
+
+    public void dispose() {
+<span class="nc" id="L826">        font.dispose();</span>
+<span class="nc" id="L827">        shapeRenderer.dispose();</span>
+<span class="nc bnc" id="L828" title="All 2 branches missed.">        if (circuitPixmap != null) {</span>
+<span class="nc" id="L829">            circuitPixmap.dispose();</span>
+        }
+        // Note: Les textures sont gérées par AssetManager, pas besoin de les disposer ici
+<span class="nc" id="L832">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

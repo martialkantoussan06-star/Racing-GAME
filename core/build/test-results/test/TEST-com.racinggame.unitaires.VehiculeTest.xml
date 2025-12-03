@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.racinggame.unitaires.VehiculeTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2025-11-23T20:05:27.468Z" hostname="martial-G6-KF" time="0.024">
+  <properties/>
+  <testcase name="testVitesseDoesNotExceedMax()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testFreelanceBehaviour()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testNameValidation()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testSettersValidation()" classname="com.racinggame.unitaires.VehiculeTest" time="0.002"/>
+  <testcase name="testBoost()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testTurn()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testBraking()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testGradualSlowDown()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testIdValidation()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testAngleWrapAround()" classname="com.racinggame.unitaires.VehiculeTest" time="0.0"/>
+  <testcase name="testFrictionReducesSpeed()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testMultipleAccelerations()" classname="com.racinggame.unitaires.VehiculeTest" time="0.001"/>
+  <testcase name="testAcceleration()" classname="com.racinggame.unitaires.VehiculeTest" time="0.0"/>
+  <testcase name="testInitialization()" classname="com.racinggame.unitaires.VehiculeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

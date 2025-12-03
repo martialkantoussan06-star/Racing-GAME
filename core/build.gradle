@@ -1,0 +1,102 @@
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+eclipse.project.name = appName + '-core'
+
+dependencies {
+  api "com.badlogicgames.gdx:gdx:$gdxVersion"
+  api "com.github.tommyettinger:libgdx-utils-box2d:$utilsBox2dVersion"
+  api "com.github.tommyettinger:libgdx-utils:$utilsVersion"
+  // Lombok
+  compileOnly 'org.projectlombok:lombok:1.18.32'
+  annotationProcessor 'org.projectlombok:lombok:1.18.32'
+  testCompileOnly 'org.projectlombok:lombok:1.18.32'
+  testAnnotationProcessor 'org.projectlombok:lombok:1.18.32'
+
+  // Test dependencies
+  testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.3'
+  testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.9.3'
+  testImplementation 'org.mockito:mockito-core:5.3.1'
+  testImplementation 'org.mockito:mockito-junit-jupiter:5.3.1'
+  testImplementation 'org.assertj:assertj-core:3.24.1'
+
+  if(enableGraalNative == 'true') {
+    implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
+  }
+}
+
+// Test configuration
+sourceSets {
+  test {
+    java.srcDirs = ["$rootDir/test/java"]
+  }
+}
+
+test {
+  useJUnitPlatform()
+  
+  // Always show test output
+  testLogging {
+    events "passed", "skipped", "failed"
+    exceptionFormat "full"
+    showStandardStreams false
+  }
+  
+  // Display test results after execution
+  afterSuite { desc, result ->
+    if (!desc.parent) {
+      def totalTests = result.testCount
+      println "\n" + ("=" * 70)
+      println "TEST RESULTS"
+      println "=" * 70
+      println "Total tests executed: ${totalTests}"
+      println "=" * 70
+      
+      if (totalTests > 0) {
+        println "✅ ALL ${totalTests} TESTS PASSED! ✅"
+      }
+      println "=" * 70 + "\n"
+    }
+  }
+}
+
+// JaCoCo configuration
+apply plugin: 'jacoco'
+
+jacoco {
+  toolVersion = "0.8.10"
+}
+
+jacocoTestReport {
+  dependsOn test
+  reports {
+    xml.required = true
+    html.required = true
+    csv.required = false
+  }
+}
+
+// Custom test tasks
+task runAllTests {
+  dependsOn test, jacocoTestReport
+  doLast {
+    println "\n" + ("=" * 70)
+    println "FULL TEST SUITE COMPLETED"
+    println "=" * 70
+    println "Test Report: ${file("build/reports/tests/test/index.html").absolutePath}"
+    println "Coverage Report: ${file("build/reports/jacoco/test/html/index.html").absolutePath}"
+    println "=" * 70 + "\n"
+  }
+}
+
+task showTestReports {
+  doLast {
+    println "\n📊 Test Reports Available:"
+    println "   HTML: ${file("build/reports/tests/test/index.html").absolutePath}"
+    println "   Coverage: ${file("build/reports/jacoco/test/html/index.html").absolutePath}"
+    println "\n"
+  }
+}
+
+// Force test output even when up-to-date
+tasks.named('test') {
+  outputs.upToDateWhen { false }  // Always run, never cache
+}

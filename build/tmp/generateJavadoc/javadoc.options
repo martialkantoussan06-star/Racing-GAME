@@ -1,0 +1,35 @@
+-Xdoclint:none '-quiet'
+-author 
+-charset 'UTF-8'
+-classpath '/home/martial/.gradle/caches/modules-2/files-2.1/com.github.tommyettinger/libgdx-utils-box2d/0.13.7/8880b2a4f7e60c5e3919b3c139c9f29a49f93924/libgdx-utils-box2d-0.13.7.jar:/home/martial/.gradle/caches/modules-2/files-2.1/com.github.tommyettinger/libgdx-utils/0.13.7/bf423b2da7c82c092e6a55edf6ff195d080dd689/libgdx-utils-0.13.7.jar:/home/martial/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx-box2d/1.9.12/b51c02d7e1b95cc3455d12e90e4a26ba6eeac80c/gdx-box2d-1.9.12.jar:/home/martial/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx/1.14.0/8accfce8d9313d9ddd23a2c9e315179783085ef2/gdx-1.14.0.jar:/home/martial/.gradle/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.32/17d46b3e205515e1e8efd3ee4d57ce8018914163/lombok-1.18.32.jar:/home/martial/.gradle/caches/modules-2/files-2.1/com.badlogicgames.gdx/gdx-jnigen-loader/2.5.2/f35e90affe07c46b4f5e5958a1a4c1820c4890e2/gdx-jnigen-loader-2.5.2.jar'
+-d '/home/martial/T-JAV-501-LIL_18/docs/javadoc'
+-docencoding 'UTF-8'
+-doctitle 'Racing Game - Documentation API'
+-encoding 'UTF-8'
+-link 'https://javadoc.io/doc/com.badlogicgames.gdx/gdx/latest/'
+-link 'https://docs.oracle.com/en/java/javase/21/docs/api/'
+-protected 
+-notimestamp 
+-quiet 
+-use 
+-version 
+-windowtitle 'Racing Game - Documentation API'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/AssetManager.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/AudioManager.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/TiledMapManager.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/BrightnessOverlay.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Circuit.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Obstacle.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Vehicule.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Course.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Moto.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Pilote.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/models/Voiture.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/RaceScreen.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/CollisionLayer.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/CarSelectionScreen.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/Main.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/SettingsScreen.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/Settings.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/CircuitScreen.java'
+'/home/martial/T-JAV-501-LIL_18/core/src/main/java/com/racinggame/MenuScreen.java'

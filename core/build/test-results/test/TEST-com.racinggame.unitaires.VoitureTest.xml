@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.racinggame.unitaires.VoitureTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-11-23T20:05:27.494Z" hostname="martial-G6-KF" time="0.006">
+  <properties/>
+  <testcase name="testVoitureRespectsMaxSpeed()" classname="com.racinggame.unitaires.VoitureTest" time="0.001"/>
+  <testcase name="testTextureKeyNotNull()" classname="com.racinggame.unitaires.VoitureTest" time="0.001"/>
+  <testcase name="testVoitureInitialization()" classname="com.racinggame.unitaires.VoitureTest" time="0.0"/>
+  <testcase name="testBoostEffect()" classname="com.racinggame.unitaires.VoitureTest" time="0.0"/>
+  <testcase name="testFreestyleToggle()" classname="com.racinggame.unitaires.VoitureTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

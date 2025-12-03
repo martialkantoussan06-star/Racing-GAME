@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AudioManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">AudioManager.java</span></div><h1>AudioManager.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Gestionnaire audio singleton pour la musique et les effets sonores
+ */
+public class AudioManager {
+    private static AudioManager instance;
+    
+    private Music backgroundMusic;
+    private Map&lt;String, Sound&gt; sounds;
+    private Settings settings;
+    
+<span class="nc" id="L19">    private AudioManager() {</span>
+<span class="nc" id="L20">        sounds = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L21">        settings = Settings.getInstance();</span>
+<span class="nc" id="L22">        loadAudio();</span>
+<span class="nc" id="L23">    }</span>
+    
+    public static AudioManager getInstance() {
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L27">            instance = new AudioManager();</span>
+        }
+<span class="nc" id="L29">        return instance;</span>
+    }
+    
+    /**
+     * Charge tous les fichiers audio
+     */
+    private void loadAudio() {
+        try {
+            // Charger la musique de fond
+<span class="nc bnc" id="L38" title="All 2 branches missed.">            if (Gdx.files.internal(&quot;music/background.mp3&quot;).exists()) {</span>
+<span class="nc" id="L39">                backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(&quot;music/background.mp3&quot;));</span>
+<span class="nc" id="L40">                backgroundMusic.setLooping(true);</span>
+<span class="nc" id="L41">                System.out.println(&quot;Musique de fond chargée: background.mp3&quot;);</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">            } else if (Gdx.files.internal(&quot;music/background.ogg&quot;).exists()) {</span>
+<span class="nc" id="L43">                backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(&quot;music/background.ogg&quot;));</span>
+<span class="nc" id="L44">                backgroundMusic.setLooping(true);</span>
+<span class="nc" id="L45">                System.out.println(&quot;Musique de fond chargée: background.ogg&quot;);</span>
+            } else {
+<span class="nc" id="L47">                System.out.println(&quot;ATTENTION: Aucune musique de fond trouvée dans assets/music/&quot;);</span>
+<span class="nc" id="L48">                System.out.println(&quot;Formats supportés: .mp3, .ogg&quot;);</span>
+<span class="nc" id="L49">                System.out.println(&quot;Ajoutez un fichier 'background.mp3' ou 'background.ogg' dans assets/music/&quot;);</span>
+            }
+            
+            // Charger les effets sonores (à ajouter selon vos besoins)
+<span class="nc" id="L53">            loadSoundIfExists(&quot;engine&quot;, &quot;sounds/engine.wav&quot;);</span>
+<span class="nc" id="L54">            loadSoundIfExists(&quot;crash&quot;, &quot;sounds/crash.wav&quot;);</span>
+            
+            // Charger les sons de victoire et défaite (mp3)
+<span class="nc" id="L57">            loadSoundIfExists(&quot;victory&quot;, &quot;sounds/victory.mp3&quot;);</span>
+<span class="nc" id="L58">            loadSoundIfExists(&quot;defeat&quot;, &quot;sounds/defeat.mp3&quot;);</span>
+            
+<span class="nc" id="L60">        } catch (Exception e) {</span>
+<span class="nc" id="L61">            System.err.println(&quot;Erreur lors du chargement de l'audio: &quot; + e.getMessage());</span>
+<span class="nc" id="L62">        }</span>
+<span class="nc" id="L63">    }</span>
+    
+    /**
+     * Charge un effet sonore s'il existe
+     */
+    private void loadSoundIfExists(String name, String path) {
+        try {
+<span class="nc bnc" id="L70" title="All 2 branches missed.">            if (Gdx.files.internal(path).exists()) {</span>
+<span class="nc" id="L71">                sounds.put(name, Gdx.audio.newSound(Gdx.files.internal(path)));</span>
+<span class="nc" id="L72">                System.out.println(&quot;Son chargé: &quot; + name + &quot; (&quot; + path + &quot;)&quot;);</span>
+            }
+<span class="nc" id="L74">        } catch (Exception e) {</span>
+<span class="nc" id="L75">            System.out.println(&quot;Impossible de charger le son: &quot; + path);</span>
+<span class="nc" id="L76">        }</span>
+<span class="nc" id="L77">    }</span>
+    
+    /**
+     * Démarre la musique de fond
+     */
+    public void playBackgroundMusic() {
+<span class="nc bnc" id="L83" title="All 4 branches missed.">        if (backgroundMusic != null &amp;&amp; settings.isMusicEnabled()) {</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">            if (!backgroundMusic.isPlaying()) {</span>
+<span class="nc" id="L85">                backgroundMusic.setVolume(settings.getMusicVolume());</span>
+<span class="nc" id="L86">                backgroundMusic.play();</span>
+<span class="nc" id="L87">                System.out.println(&quot;Musique démarrée (volume: &quot; + settings.getMusicVolume() + &quot;)&quot;);</span>
+            }
+        }
+<span class="nc" id="L90">    }</span>
+    
+    /**
+     * Arrête la musique de fond
+     */
+    public void stopBackgroundMusic() {
+<span class="nc bnc" id="L96" title="All 4 branches missed.">        if (backgroundMusic != null &amp;&amp; backgroundMusic.isPlaying()) {</span>
+<span class="nc" id="L97">            backgroundMusic.stop();</span>
+<span class="nc" id="L98">            System.out.println(&quot;Musique arrêtée&quot;);</span>
+        }
+<span class="nc" id="L100">    }</span>
+    
+    /**
+     * Met en pause la musique de fond
+     */
+    public void pauseBackgroundMusic() {
+<span class="nc bnc" id="L106" title="All 4 branches missed.">        if (backgroundMusic != null &amp;&amp; backgroundMusic.isPlaying()) {</span>
+<span class="nc" id="L107">            backgroundMusic.pause();</span>
+        }
+<span class="nc" id="L109">    }</span>
+    
+    /**
+     * Reprend la musique de fond
+     */
+    public void resumeBackgroundMusic() {
+<span class="nc bnc" id="L115" title="All 4 branches missed.">        if (backgroundMusic != null &amp;&amp; settings.isMusicEnabled()) {</span>
+<span class="nc" id="L116">            backgroundMusic.play();</span>
+        }
+<span class="nc" id="L118">    }</span>
+    
+    /**
+     * Met à jour le volume de la musique
+     */
+    public void updateMusicVolume() {
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        if (backgroundMusic != null) {</span>
+<span class="nc" id="L125">            backgroundMusic.setVolume(settings.getMusicVolume());</span>
+            
+<span class="nc bnc" id="L127" title="All 4 branches missed.">            if (settings.isMusicEnabled() &amp;&amp; !backgroundMusic.isPlaying()) {</span>
+<span class="nc" id="L128">                backgroundMusic.play();</span>
+<span class="nc bnc" id="L129" title="All 4 branches missed.">            } else if (!settings.isMusicEnabled() &amp;&amp; backgroundMusic.isPlaying()) {</span>
+<span class="nc" id="L130">                backgroundMusic.stop();</span>
+            }
+        }
+<span class="nc" id="L133">    }</span>
+    
+    /**
+     * Joue un effet sonore
+     */
+    public void playSound(String soundName) {
+<span class="nc bnc" id="L139" title="All 4 branches missed.">        if (settings.isSoundEnabled() &amp;&amp; sounds.containsKey(soundName)) {</span>
+<span class="nc" id="L140">            sounds.get(soundName).play(settings.getSoundVolume());</span>
+        }
+<span class="nc" id="L142">    }</span>
+    
+    /**
+     * Libère toutes les ressources audio
+     */
+    public void dispose() {
+<span class="nc bnc" id="L148" title="All 2 branches missed.">        if (backgroundMusic != null) {</span>
+<span class="nc" id="L149">            backgroundMusic.dispose();</span>
+        }
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        for (Sound sound : sounds.values()) {</span>
+<span class="nc" id="L152">            sound.dispose();</span>
+<span class="nc" id="L153">        }</span>
+<span class="nc" id="L154">        sounds.clear();</span>
+<span class="nc" id="L155">        System.out.println(&quot;Ressources audio libérées&quot;);</span>
+<span class="nc" id="L156">    }</span>
+    
+    /**
+     * Vérifie si la musique est en cours de lecture
+     */
+    public boolean isMusicPlaying() {
+<span class="nc bnc" id="L162" title="All 4 branches missed.">        return backgroundMusic != null &amp;&amp; backgroundMusic.isPlaying();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

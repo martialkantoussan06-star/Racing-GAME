@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.racinggame.sequence.GameplaySequenceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2025-11-23T20:05:27.332Z" hostname="martial-G6-KF" time="0.028">
+  <properties/>
+  <testcase name="testMinSpeedEnforcement()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.002"/>
+  <testcase name="testMaxSpeedEnforcement()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.001"/>
+  <testcase name="testRaceStart()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.002"/>
+  <testcase name="testRacePauseResume()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.001"/>
+  <testcase name="testCheckpointProgression()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.002"/>
+  <testcase name="testBraking()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.002"/>
+  <testcase name="testCompleteGameplaySequence()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.001"/>
+  <testcase name="testAcceleration()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.001"/>
+  <testcase name="testLapProgression()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.002"/>
+  <testcase name="testRaceWithMultipleLaps()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.002"/>
+  <testcase name="testSteering()" classname="com.racinggame.sequence.GameplaySequenceTest" time="0.001"/>
+  <system-out><![CDATA[Course commencée
+Course commencée
+Course en pause
+Course reprise
+Course commencée
+Course commencée
+Course terminée
+Course commencée
+Course terminée
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

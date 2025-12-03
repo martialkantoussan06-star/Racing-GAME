@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TiledMapManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">TiledMapManager.java</span></div><h1>TiledMapManager.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapObjects;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Rectangle;
+
+public class TiledMapManager {
+    private TiledMap tiledMap;
+    private OrthogonalTiledMapRenderer mapRenderer;
+    private CollisionLayer collisionLayer;
+    
+    private float tileWidth;
+    private float tileHeight;
+    private int mapWidth;
+    private int mapHeight;
+    
+<span class="nc" id="L23">    public TiledMapManager(String mapPath) {</span>
+        // Charge la map Tiled
+<span class="nc" id="L25">        tiledMap = new TmxMapLoader().load(mapPath);</span>
+<span class="nc" id="L26">        mapRenderer = new OrthogonalTiledMapRenderer(tiledMap);</span>
+        
+        // Récupère les dimensions
+<span class="nc" id="L29">        TiledMapTileLayer layer = (TiledMapTileLayer) tiledMap.getLayers().get(0);</span>
+<span class="nc" id="L30">        tileWidth = layer.getTileWidth();</span>
+<span class="nc" id="L31">        tileHeight = layer.getTileHeight();</span>
+<span class="nc" id="L32">        mapWidth = layer.getWidth();</span>
+<span class="nc" id="L33">        mapHeight = layer.getHeight();</span>
+        
+        // Extrait les collisions
+<span class="nc" id="L36">        collisionLayer = new CollisionLayer();</span>
+<span class="nc" id="L37">        extractCollisionData();</span>
+<span class="nc" id="L38">    }</span>
+    
+    private void extractCollisionData() {
+        // Parcourt tous les calques
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        for (MapLayer layer : tiledMap.getLayers()) {</span>
+<span class="nc" id="L43">            String layerName = layer.getName().toLowerCase();</span>
+            
+            // CALQUES DE TUILES (Road/OffRoad)
+<span class="nc bnc" id="L46" title="All 2 branches missed.">            if (layer instanceof TiledMapTileLayer) {</span>
+<span class="nc" id="L47">                TiledMapTileLayer tileLayer = (TiledMapTileLayer) layer;</span>
+                
+                // Récupère les propriétés du calque
+<span class="nc" id="L50">                String layerType = layer.getProperties().get(&quot;type&quot;, String.class);</span>
+                
+<span class="nc bnc" id="L52" title="All 2 branches missed.">                if (layerType != null) {</span>
+<span class="nc" id="L53">                    extractTileLayerCollisions(tileLayer, layerType);</span>
+                }
+<span class="nc" id="L55">            }</span>
+            
+            // CALQUES D'OBJETS (Walls/Obstacles)
+            else {
+                // Vérifie si c'est un calque de collision
+<span class="nc" id="L60">                Boolean isCollision = layer.getProperties().get(&quot;collision&quot;, Boolean.class);</span>
+                
+<span class="nc bnc" id="L62" title="All 4 branches missed.">                if (isCollision != null &amp;&amp; isCollision) {</span>
+<span class="nc" id="L63">                    extractObjectLayerCollisions(layer);</span>
+                }
+            }
+<span class="nc" id="L66">        }</span>
+        
+<span class="nc" id="L68">        System.out.println(&quot;Collisions chargées:&quot;);</span>
+<span class="nc" id="L69">        System.out.println(&quot;- Murs: &quot; + collisionLayer.getWalls().size());</span>
+<span class="nc" id="L70">        System.out.println(&quot;- Routes: &quot; + collisionLayer.getRoadTiles().size());</span>
+<span class="nc" id="L71">        System.out.println(&quot;- Hors-piste: &quot; + collisionLayer.getOffroadTiles().size());</span>
+<span class="nc" id="L72">    }</span>
+    
+    private void extractTileLayerCollisions(TiledMapTileLayer tileLayer, String layerType) {
+        // Parcourt toutes les tuiles du calque
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        for (int x = 0; x &lt; tileLayer.getWidth(); x++) {</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            for (int y = 0; y &lt; tileLayer.getHeight(); y++) {</span>
+<span class="nc" id="L78">                TiledMapTileLayer.Cell cell = tileLayer.getCell(x, y);</span>
+                
+<span class="nc bnc" id="L80" title="All 4 branches missed.">                if (cell != null &amp;&amp; cell.getTile() != null) {</span>
+                    // Crée un rectangle de collision pour cette tuile
+<span class="nc" id="L82">                    Rectangle tileBounds = new Rectangle(</span>
+                        x * tileWidth,
+                        y * tileHeight,
+                        tileWidth,
+                        tileHeight
+                    );
+                    
+                    // Ajoute selon le type
+<span class="nc bnc" id="L90" title="All 2 branches missed.">                    if (&quot;road&quot;.equalsIgnoreCase(layerType)) {</span>
+<span class="nc" id="L91">                        collisionLayer.addRoadTile(tileBounds);</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">                    } else if (&quot;offroad&quot;.equalsIgnoreCase(layerType)) {</span>
+<span class="nc" id="L93">                        collisionLayer.addOffroadTile(tileBounds);</span>
+                    }
+                }
+            }
+        }
+<span class="nc" id="L98">    }</span>
+    
+    private void extractObjectLayerCollisions(MapLayer layer) {
+<span class="nc" id="L101">        MapObjects objects = layer.getObjects();</span>
+        
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        for (MapObject object : objects) {</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">            if (object instanceof RectangleMapObject) {</span>
+<span class="nc" id="L105">                RectangleMapObject rectObject = (RectangleMapObject) object;</span>
+<span class="nc" id="L106">                Rectangle rect = rectObject.getRectangle();</span>
+                
+<span class="nc" id="L108">                String objectType = object.getProperties().get(&quot;type&quot;, String.class);</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">                String name = object.getName() != null ? object.getName() : &quot;unnamed&quot;;</span>
+                
+                // Ajoute comme mur
+<span class="nc" id="L112">                collisionLayer.addWall(rect, name);</span>
+            }
+<span class="nc" id="L114">        }</span>
+<span class="nc" id="L115">    }</span>
+    
+    public void render(float cameraX, float cameraY, float viewportWidth, float viewportHeight) {
+<span class="nc" id="L118">        mapRenderer.setView(</span>
+            null, // Camera
+            cameraX, cameraY,
+            viewportWidth, viewportHeight
+        );
+<span class="nc" id="L123">        mapRenderer.render();</span>
+<span class="nc" id="L124">    }</span>
+    
+    public CollisionLayer getCollisionLayer() {
+<span class="nc" id="L127">        return collisionLayer;</span>
+    }
+    
+    public float getMapWidth() {
+<span class="nc" id="L131">        return mapWidth * tileWidth;</span>
+    }
+    
+    public float getMapHeight() {
+<span class="nc" id="L135">        return mapHeight * tileHeight;</span>
+    }
+    
+    public void dispose() {
+<span class="nc" id="L139">        tiledMap.dispose();</span>
+<span class="nc" id="L140">        mapRenderer.dispose();</span>
+<span class="nc" id="L141">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

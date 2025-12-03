@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CircuitScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">CircuitScreen.java</span></div><h1>CircuitScreen.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+
+/**
+ * Écran affichant le circuit avec les boutons Continuer et Quitter.
+ */
+public class CircuitScreen {
+    private BitmapFont font;
+    private ShapeRenderer shapeRenderer;
+
+    private Rectangle continueButton;
+    private Rectangle quitButton;
+    private Texture circuitTexture;
+
+    private static final float BUTTON_WIDTH = 220f;
+    private static final float BUTTON_HEIGHT = 56f;
+
+    private Runnable onContinue;
+    private Runnable onQuit;
+
+<span class="nc" id="L29">    public CircuitScreen() {</span>
+<span class="nc" id="L30">        font = new BitmapFont();</span>
+<span class="nc" id="L31">        font.setColor(Color.WHITE);</span>
+<span class="nc" id="L32">        shapeRenderer = new ShapeRenderer();</span>
+
+        // Charger texture du circuit
+<span class="nc" id="L35">        AssetManager am = AssetManager.getInstance();</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (am.hasTexture(&quot;circuits/circuit1.png&quot;)) {</span>
+<span class="nc" id="L37">            circuitTexture = am.getTexture(&quot;circuits/circuit1.png&quot;);</span>
+        }
+
+<span class="nc" id="L40">        float centerX = Gdx.graphics.getWidth() / 2f - BUTTON_WIDTH / 2f;</span>
+<span class="nc" id="L41">        float y = 60f;</span>
+<span class="nc" id="L42">        continueButton = new Rectangle(centerX, y, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L43">        quitButton = new Rectangle(centerX + BUTTON_WIDTH + 20f, y, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L44">    }</span>
+
+<span class="nc" id="L46">    public void setOnContinue(Runnable r) { this.onContinue = r; }</span>
+<span class="nc" id="L47">    public void setOnQuit(Runnable r) { this.onQuit = r; }</span>
+
+    public void render(SpriteBatch batch) {
+<span class="nc" id="L50">        batch.end();</span>
+<span class="nc" id="L51">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());</span>
+
+        // dessiner le circuit ou un fond vert si pas de texture
+<span class="nc" id="L54">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (circuitTexture == null) {</span>
+<span class="nc" id="L56">            shapeRenderer.setColor(0.08f, 0.5f, 0.08f, 1f);</span>
+<span class="nc" id="L57">            shapeRenderer.rect(20, 120, Gdx.graphics.getWidth() - 40, Gdx.graphics.getHeight() - 200);</span>
+        }
+
+        // boutons
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (continueButton.contains(Gdx.input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY())) {</span>
+<span class="nc" id="L62">            shapeRenderer.setColor(0.25f, 0.6f, 0.25f, 1f);</span>
+        } else {
+<span class="nc" id="L64">            shapeRenderer.setColor(0.18f, 0.45f, 0.18f, 1f);</span>
+        }
+<span class="nc" id="L66">        shapeRenderer.rect(continueButton.x, continueButton.y, continueButton.width, continueButton.height);</span>
+
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (quitButton.contains(Gdx.input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY())) {</span>
+<span class="nc" id="L69">            shapeRenderer.setColor(0.7f, 0.25f, 0.25f, 1f);</span>
+        } else {
+<span class="nc" id="L71">            shapeRenderer.setColor(0.6f, 0.18f, 0.18f, 1f);</span>
+        }
+<span class="nc" id="L73">        shapeRenderer.rect(quitButton.x, quitButton.y, quitButton.width, quitButton.height);</span>
+
+<span class="nc" id="L75">        shapeRenderer.end();</span>
+
+<span class="nc" id="L77">        batch.begin();</span>
+        
+        // Dessiner la texture du circuit si disponible
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (circuitTexture != null) {</span>
+<span class="nc" id="L81">            float circuitW = Gdx.graphics.getWidth() - 40;</span>
+<span class="nc" id="L82">            float circuitH = Gdx.graphics.getHeight() - 200;</span>
+<span class="nc" id="L83">            batch.draw(circuitTexture, 20, 120, circuitW, circuitH);</span>
+        }
+        
+<span class="nc" id="L86">        font.setColor(Color.WHITE);</span>
+<span class="nc" id="L87">        drawCenteredText(batch, &quot;Continuer&quot;, continueButton);</span>
+<span class="nc" id="L88">        drawCenteredText(batch, &quot;Quitter&quot;, quitButton);</span>
+<span class="nc" id="L89">    }</span>
+
+    private void drawCenteredText(SpriteBatch batch, String text, Rectangle button) {
+<span class="nc" id="L92">        GlyphLayout glyphLayout = new GlyphLayout();</span>
+<span class="nc" id="L93">        glyphLayout.setText(font, text);</span>
+<span class="nc" id="L94">        float x = button.x + (button.width - glyphLayout.width) / 2f;</span>
+<span class="nc" id="L95">        float y = button.y + (button.height + glyphLayout.height) / 2f;</span>
+<span class="nc" id="L96">        font.draw(batch, glyphLayout, x, y);</span>
+<span class="nc" id="L97">    }</span>
+
+    public void update() {
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (Gdx.input.justTouched()) {</span>
+<span class="nc" id="L101">            float mx = Gdx.input.getX();</span>
+<span class="nc" id="L102">            float my = Gdx.graphics.getHeight() - Gdx.input.getY();</span>
+<span class="nc bnc" id="L103" title="All 4 branches missed.">            if (continueButton.contains(mx, my) &amp;&amp; onContinue != null) {</span>
+<span class="nc" id="L104">                onContinue.run();</span>
+<span class="nc bnc" id="L105" title="All 4 branches missed.">            } else if (quitButton.contains(mx, my) &amp;&amp; onQuit != null) {</span>
+<span class="nc" id="L106">                onQuit.run();</span>
+            }
+        }
+<span class="nc" id="L109">    }</span>
+
+    public void dispose() {
+<span class="nc" id="L112">        font.dispose();</span>
+<span class="nc" id="L113">        shapeRenderer.dispose();</span>
+<span class="nc" id="L114">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MenuScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">MenuScreen.java</span></div><h1>MenuScreen.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+
+/**
+ * Écran de menu principal avec boutons Commencer, Paramètres et Quitter.
+ */
+public class MenuScreen {
+    private BitmapFont font;
+    private ShapeRenderer shapeRenderer;
+    
+    private Rectangle startButton;
+    private Rectangle settingsButton;
+    private Rectangle quitButton;
+    
+    private static final float BUTTON_WIDTH = 200f;
+    private static final float BUTTON_HEIGHT = 60f;
+    private static final float BUTTON_SPACING = 20f;
+    
+    private Runnable onStart;
+    private Runnable onSettings;
+    private Runnable onQuit;
+
+<span class="nc" id="L30">    public MenuScreen() {</span>
+<span class="nc" id="L31">        font = new BitmapFont();</span>
+<span class="nc" id="L32">        font.setColor(Color.WHITE);</span>
+<span class="nc" id="L33">        shapeRenderer = new ShapeRenderer();</span>
+        
+<span class="nc" id="L35">        float centerX = Gdx.graphics.getWidth() / 2f - BUTTON_WIDTH / 2f;</span>
+<span class="nc" id="L36">        float startY = Gdx.graphics.getHeight() / 2f + 100f;</span>
+        
+<span class="nc" id="L38">        startButton = new Rectangle(centerX, startY, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L39">        settingsButton = new Rectangle(centerX, startY - BUTTON_HEIGHT - BUTTON_SPACING, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L40">        quitButton = new Rectangle(centerX, startY - 2 * BUTTON_HEIGHT - 2 * BUTTON_SPACING, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L41">    }</span>
+    
+    public void setOnStart(Runnable callback) {
+<span class="nc" id="L44">        this.onStart = callback;</span>
+<span class="nc" id="L45">    }</span>
+    
+    public void setOnSettings(Runnable callback) {
+<span class="nc" id="L48">        this.onSettings = callback;</span>
+<span class="nc" id="L49">    }</span>
+    
+    public void setOnQuit(Runnable callback) {
+<span class="nc" id="L52">        this.onQuit = callback;</span>
+<span class="nc" id="L53">    }</span>
+    
+    public void render(SpriteBatch batch) {
+        // Recalculer les positions des boutons en fonction de la taille actuelle de la fenêtre
+<span class="nc" id="L57">        float screenW = Gdx.graphics.getWidth();</span>
+<span class="nc" id="L58">        float screenH = Gdx.graphics.getHeight();</span>
+<span class="nc" id="L59">        float centerX = screenW / 2f - BUTTON_WIDTH / 2f;</span>
+<span class="nc" id="L60">        float startY = screenH / 2f + 100f;</span>
+        
+<span class="nc" id="L62">        startButton.set(centerX, startY, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L63">        settingsButton.set(centerX, startY - BUTTON_HEIGHT - BUTTON_SPACING, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+<span class="nc" id="L64">        quitButton.set(centerX, startY - 2 * BUTTON_HEIGHT - 2 * BUTTON_SPACING, BUTTON_WIDTH, BUTTON_HEIGHT);</span>
+        
+        // Mettre à jour la projection matrix pour la nouvelle taille de fenêtre
+<span class="nc" id="L67">        batch.getProjectionMatrix().setToOrtho2D(0, 0, screenW, screenH);</span>
+        
+<span class="nc" id="L69">        batch.end();</span>
+<span class="nc" id="L70">        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());</span>
+        
+        // Fond de couleur
+<span class="nc" id="L73">        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);</span>
+<span class="nc" id="L74">        shapeRenderer.setColor(0.15f, 0.15f, 0.2f, 1f);</span>
+<span class="nc" id="L75">        shapeRenderer.rect(0, 0, screenW, screenH);</span>
+        
+        // Bouton Commencer
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        if (startButton.contains(Gdx.input.getX(), screenH - Gdx.input.getY())) {</span>
+<span class="nc" id="L79">            shapeRenderer.setColor(0.3f, 0.7f, 0.3f, 1f);</span>
+        } else {
+<span class="nc" id="L81">            shapeRenderer.setColor(0.2f, 0.5f, 0.2f, 1f);</span>
+        }
+<span class="nc" id="L83">        shapeRenderer.rect(startButton.x, startButton.y, startButton.width, startButton.height);</span>
+        
+        // Bouton Paramètres
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        if (settingsButton.contains(Gdx.input.getX(), screenH - Gdx.input.getY())) {</span>
+<span class="nc" id="L87">            shapeRenderer.setColor(0.3f, 0.5f, 0.8f, 1f);</span>
+        } else {
+<span class="nc" id="L89">            shapeRenderer.setColor(0.2f, 0.3f, 0.6f, 1f);</span>
+        }
+<span class="nc" id="L91">        shapeRenderer.rect(settingsButton.x, settingsButton.y, settingsButton.width, settingsButton.height);</span>
+        
+        // Bouton Quitter
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (quitButton.contains(Gdx.input.getX(), screenH - Gdx.input.getY())) {</span>
+<span class="nc" id="L95">            shapeRenderer.setColor(0.8f, 0.3f, 0.3f, 1f);</span>
+        } else {
+<span class="nc" id="L97">            shapeRenderer.setColor(0.6f, 0.2f, 0.2f, 1f);</span>
+        }
+<span class="nc" id="L99">        shapeRenderer.rect(quitButton.x, quitButton.y, quitButton.width, quitButton.height);</span>
+        
+<span class="nc" id="L101">        shapeRenderer.end();</span>
+        
+<span class="nc" id="L103">        batch.begin();</span>
+        
+        // Texte des boutons
+<span class="nc" id="L106">        font.setColor(Color.WHITE);</span>
+<span class="nc" id="L107">        drawCenteredText(batch, &quot;Commencer&quot;, startButton);</span>
+<span class="nc" id="L108">        drawCenteredText(batch, &quot;Paramètres&quot;, settingsButton);</span>
+<span class="nc" id="L109">        drawCenteredText(batch, &quot;Quitter&quot;, quitButton);</span>
+<span class="nc" id="L110">    }</span>
+    
+    private void drawCenteredText(SpriteBatch batch, String text, Rectangle button) {
+<span class="nc" id="L113">        GlyphLayout glyphLayout = new GlyphLayout();</span>
+<span class="nc" id="L114">        glyphLayout.setText(font, text);</span>
+<span class="nc" id="L115">        float x = button.x + (button.width - glyphLayout.width) / 2f;</span>
+<span class="nc" id="L116">        float y = button.y + (button.height + glyphLayout.height) / 2f;</span>
+<span class="nc" id="L117">        font.draw(batch, glyphLayout, x, y);</span>
+<span class="nc" id="L118">    }</span>
+    
+    public void update() {
+<span class="nc bnc" id="L121" title="All 2 branches missed.">        if (Gdx.input.justTouched()) {</span>
+<span class="nc" id="L122">            float mouseX = Gdx.input.getX();</span>
+<span class="nc" id="L123">            float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();</span>
+            
+<span class="nc bnc" id="L125" title="All 4 branches missed.">            if (startButton.contains(mouseX, mouseY) &amp;&amp; onStart != null) {</span>
+<span class="nc" id="L126">                System.out.println(&quot;Bouton Commencer cliqué&quot;);</span>
+<span class="nc" id="L127">                onStart.run();</span>
+<span class="nc bnc" id="L128" title="All 4 branches missed.">            } else if (settingsButton.contains(mouseX, mouseY) &amp;&amp; onSettings != null) {</span>
+<span class="nc" id="L129">                System.out.println(&quot;Bouton Paramètres cliqué&quot;);</span>
+<span class="nc" id="L130">                onSettings.run();</span>
+<span class="nc bnc" id="L131" title="All 4 branches missed.">            } else if (quitButton.contains(mouseX, mouseY) &amp;&amp; onQuit != null) {</span>
+<span class="nc" id="L132">                System.out.println(&quot;Bouton Quitter cliqué&quot;);</span>
+<span class="nc" id="L133">                onQuit.run();</span>
+            }
+        }
+<span class="nc" id="L136">    }</span>
+    
+    public void dispose() {
+<span class="nc" id="L139">        font.dispose();</span>
+<span class="nc" id="L140">        shapeRenderer.dispose();</span>
+<span class="nc" id="L141">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

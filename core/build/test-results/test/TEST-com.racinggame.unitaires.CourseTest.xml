@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.racinggame.unitaires.CourseTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2025-11-23T20:05:27.440Z" hostname="martial-G6-KF" time="0.024">
+  <properties/>
+  <testcase name="testCourseHasCircuit()" classname="com.racinggame.unitaires.CourseTest" time="0.001"/>
+  <testcase name="testAddingPiloteWithoutVehiculeIsAllowed()" classname="com.racinggame.unitaires.CourseTest" time="0.002"/>
+  <testcase name="testMultiplePilotes()" classname="com.racinggame.unitaires.CourseTest" time="0.007"/>
+  <testcase name="testCourseStartStop()" classname="com.racinggame.unitaires.CourseTest" time="0.002"/>
+  <testcase name="testSetToursTotal()" classname="com.racinggame.unitaires.CourseTest" time="0.001"/>
+  <testcase name="testLapProgression()" classname="com.racinggame.unitaires.CourseTest" time="0.003"/>
+  <system-out><![CDATA[Course commencée
+Course en pause
+Course reprise
+Course commencée
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

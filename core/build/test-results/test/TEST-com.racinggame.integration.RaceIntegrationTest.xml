@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.racinggame.integration.RaceIntegrationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2025-11-23T20:05:27.091Z" hostname="martial-G6-KF" time="0.237">
+  <properties/>
+  <testcase name="testPiloteVehiculeBinding()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.171"/>
+  <testcase name="testCircuitWithObstacles()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.025"/>
+  <testcase name="testRaceDataIntegrity()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.002"/>
+  <testcase name="testMultiplePilotesInCourse()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.002"/>
+  <testcase name="testCompleteRaceIntegration()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.007"/>
+  <testcase name="testRaceWithAllComponents()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.002"/>
+  <testcase name="testMultipleVehiclesAcceleration()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.006"/>
+  <testcase name="testCircuitWithCheckpoints()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.001"/>
+  <testcase name="testCircuitLengthIntegration()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.001"/>
+  <testcase name="testCourseStateManagement()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.001"/>
+  <testcase name="testVehicleProperties()" classname="com.racinggame.integration.RaceIntegrationTest" time="0.004"/>
+  <system-out><![CDATA[Course commencée
+Course commencée
+Course commencée
+Course en pause
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

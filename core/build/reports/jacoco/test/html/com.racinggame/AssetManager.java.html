@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AssetManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">core</a> &gt; <a href="index.source.html" class="el_package">com.racinggame</a> &gt; <span class="el_source">AssetManager.java</span></div><h1>AssetManager.java</h1><pre class="source lang-java linenums">package com.racinggame;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.ObjectMap;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * AssetManager personnalisé pour charger et gérer les textures du jeu.
+ * Charge toutes les images depuis le dossier craftpix de manière automatique.
+ */
+public class AssetManager {
+    private ObjectMap&lt;String, Texture&gt; textures;
+    private static AssetManager instance;
+
+<span class="nc" id="L19">    private AssetManager() {</span>
+<span class="nc" id="L20">        textures = new ObjectMap&lt;&gt;();</span>
+<span class="nc" id="L21">    }</span>
+
+    public static AssetManager getInstance() {
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L25">            instance = new AssetManager();</span>
+        }
+<span class="nc" id="L27">        return instance;</span>
+    }
+
+    /**
+     * Charge toutes les images PNG d'un répertoire donné de manière récursive.
+     */
+    public void loadTexturesFromDirectory(String dirPath) {
+<span class="nc" id="L34">        FileHandle dir = Gdx.files.internal(dirPath);</span>
+<span class="nc bnc" id="L35" title="All 4 branches missed.">        if (dir.exists() &amp;&amp; dir.isDirectory()) {</span>
+<span class="nc" id="L36">            loadTexturesRecursive(dir, &quot;&quot;);</span>
+        } else {
+<span class="nc" id="L38">            System.out.println(&quot;Répertoire non trouvé : &quot; + dirPath);</span>
+        }
+<span class="nc" id="L40">    }</span>
+
+    private void loadTexturesRecursive(FileHandle dir, String prefix) {
+<span class="nc" id="L43">        FileHandle[] files = dir.list();</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        for (FileHandle file : files) {</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            if (file.isDirectory()) {</span>
+                // Charger récursivement dans les sous-dossiers
+<span class="nc" id="L47">                loadTexturesRecursive(file, prefix + file.name() + &quot;/&quot;);</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">            } else if (file.name().endsWith(&quot;.png&quot;)) {</span>
+<span class="nc" id="L49">                String key = prefix + file.name();</span>
+                try {
+<span class="nc" id="L51">                    Texture texture = new Texture(file);</span>
+<span class="nc" id="L52">                    textures.put(key, texture);</span>
+<span class="nc" id="L53">                    System.out.println(&quot;Chargé : &quot; + key);</span>
+<span class="nc" id="L54">                } catch (Exception e) {</span>
+<span class="nc" id="L55">                    System.err.println(&quot;Erreur lors du chargement de &quot; + key + &quot; : &quot; + e.getMessage());</span>
+<span class="nc" id="L56">                }</span>
+            }
+        }
+<span class="nc" id="L59">    }</span>
+
+    /**
+     * Récupère une texture par sa clé.
+     */
+    public Texture getTexture(String key) {
+<span class="nc" id="L65">        Texture texture = textures.get(key);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (texture == null) {</span>
+<span class="nc" id="L67">            System.err.println(&quot;Texture non trouvée : &quot; + key);</span>
+        }
+<span class="nc" id="L69">        return texture;</span>
+    }
+
+    /**
+     * Vérifie si une texture existe.
+     */
+    public boolean hasTexture(String key) {
+<span class="nc" id="L76">        return textures.containsKey(key);</span>
+    }
+
+    /**
+     * Retourne une liste de toutes les clés de textures chargées.
+     */
+    public List&lt;String&gt; getAllKeys() {
+<span class="nc" id="L83">        List&lt;String&gt; keys = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        for (String key : textures.keys()) {</span>
+<span class="nc" id="L85">            keys.add(key);</span>
+<span class="nc" id="L86">        }</span>
+<span class="nc" id="L87">        Collections.sort(keys);</span>
+<span class="nc" id="L88">        return keys;</span>
+    }
+
+    /**
+     * Charge une texture unique par chemin.
+     */
+    public Texture loadTexture(String path) {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (textures.containsKey(path)) {</span>
+<span class="nc" id="L96">            return textures.get(path);</span>
+        }
+        try {
+<span class="nc" id="L99">            Texture texture = new Texture(Gdx.files.internal(path));</span>
+<span class="nc" id="L100">            textures.put(path, texture);</span>
+<span class="nc" id="L101">            System.out.println(&quot;Chargé : &quot; + path);</span>
+<span class="nc" id="L102">            return texture;</span>
+<span class="nc" id="L103">        } catch (Exception e) {</span>
+<span class="nc" id="L104">            System.err.println(&quot;Erreur lors du chargement de &quot; + path + &quot; : &quot; + e.getMessage());</span>
+<span class="nc" id="L105">            return null;</span>
+        }
+    }
+
+    /**
+     * Libère toutes les ressources (appeler avant la fermeture du jeu).
+     */
+    public void dispose() {
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        for (Texture texture : textures.values()) {</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (texture != null) {</span>
+<span class="nc" id="L115">                texture.dispose();</span>
+            }
+<span class="nc" id="L117">        }</span>
+<span class="nc" id="L118">        textures.clear();</span>
+<span class="nc" id="L119">    }</span>
+
+    /**
+     * Affiche la liste de toutes les textures chargées (pour debug).
+     */
+    public void printLoadedTextures() {
+<span class="nc" id="L125">        System.out.println(&quot;=== Textures chargées ===&quot;);</span>
+<span class="nc" id="L126">        List&lt;String&gt; keys = getAllKeys();</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        for (String key : keys) {</span>
+<span class="nc" id="L128">            System.out.println(&quot;  - &quot; + key);</span>
+<span class="nc" id="L129">        }</span>
+<span class="nc" id="L130">        System.out.println(&quot;Total : &quot; + keys.size());</span>
+<span class="nc" id="L131">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

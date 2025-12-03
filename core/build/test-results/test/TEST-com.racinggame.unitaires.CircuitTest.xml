@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.racinggame.unitaires.CircuitTest" tests="30" skipped="0" failures="0" errors="0" timestamp="2025-11-23T20:05:27.364Z" hostname="martial-G6-KF" time="0.072">
+  <properties/>
+  <testcase name="testCircuitIdIsPositive()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitCheckpointNegativeCoordinates()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testInvalidIdThrowsException()" classname="com.racinggame.unitaires.CircuitTest" time="0.006"/>
+  <testcase name="testVeryLongCircuit()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testMultipleObstacles()" classname="com.racinggame.unitaires.CircuitTest" time="0.0"/>
+  <testcase name="testNegativeLengthThrowsException()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testAddObstacle()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testEmptyObstacles()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testSetWeather()" classname="com.racinggame.unitaires.CircuitTest" time="0.0"/>
+  <testcase name="testCircuitInitialization()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCheckpointRetrieval()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitChangeWeatherMultipleTimes()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testCheckpointOrderPreserved()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testSetCircuitName()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testEmptyNameThrowsException()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testVeryShortCircuit()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitLengthIsPositive()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitObstacleWithoutId()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitWeatherUpdate()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testCircuitWithManyCheckpoints()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitTiledMapPathUpdate()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testSetLength()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testEmptyCheckpoints()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testAddCheckpoint()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testMultipleCheckpoints()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitGetObstaclesReturnsModifiable()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testCircuitCheckpointAtOrigin()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testCircuitSingleCharacterName()" classname="com.racinggame.unitaires.CircuitTest" time="0.001"/>
+  <testcase name="testCircuitWithManyObstacles()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <testcase name="testCircuitLongName()" classname="com.racinggame.unitaires.CircuitTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
